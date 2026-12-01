@@ -1,0 +1,553 @@
+<!doctype html>
+<html lang="lo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f6b5c">
+<title>ແລກເງິນ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f5;--card:#fff;--ink:#14231f;--mut:#6b7a76;--line:#e2e8e6;--pri:#0f6b5c;--pri2:#e3f1ee;--red:#c0392b;--red2:#fdecea;--grn:#1e8e5a;--amb:#b7791f;--r:14px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans Lao",system-ui,-apple-system,"Segoe UI",sans-serif;font-size:16px;line-height:1.35}
+button,input,select{font:inherit;color:inherit}
+#app{max-width:520px;margin:0 auto;min-height:100dvh;padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+.top{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:17px;margin:0;flex:1;font-weight:600}
+.top small{opacity:.85;font-size:12px;display:block;font-weight:400}
+.top button{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:9px;padding:7px 10px;font-size:13px}
+.wrap{padding:10px 12px}
+.card{background:var(--card);border-radius:var(--r);padding:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(20,35,31,.06)}
+.lbl{font-size:12.5px;color:var(--mut);margin:0 0 5px;font-weight:500}
+.row{display:flex;gap:8px;align-items:center}
+.seg{display:flex;gap:6px;flex:1}
+.seg button{flex:1;border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:10px 4px;font-weight:600;font-size:15px;min-height:44px}
+.seg button.on{border-color:var(--pri);background:var(--pri);color:#fff}
+.seg.sm button{padding:7px 4px;font-size:13.5px;min-height:38px;font-weight:500}
+.seg.red button.on{border-color:var(--red);background:var(--red)}
+.inp{width:100%;border:1.5px solid var(--line);border-radius:11px;padding:10px 12px;background:#fff;min-height:44px;outline:none}
+.inp:focus{border-color:var(--pri)}
+.inp.big{font-size:24px;font-weight:700;text-align:right;letter-spacing:.3px}
+.fld{margin-bottom:9px}
+.res{background:var(--pri2);border-radius:12px;padding:10px 12px;display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-bottom:9px}
+.res .tot{font-size:26px;font-weight:700;color:var(--pri);text-align:right;line-height:1.1}
+.res .tot small{font-size:13px;font-weight:600;margin-right:4px}
+.res .meta{font-size:13px;color:#2c4a43}
+.res .meta b{display:inline-block;background:var(--pri);color:#fff;border-radius:6px;padding:1px 7px;font-size:12px;margin-bottom:3px}
+.btn{width:100%;border:0;border-radius:12px;background:var(--pri);color:#fff;font-weight:700;font-size:17px;padding:13px;min-height:50px}
+.btn:disabled{opacity:.45}
+.btn.ghost{background:#fff;color:var(--pri);border:1.5px solid var(--pri)}
+.btn.sm{width:auto;font-size:13px;padding:6px 10px;min-height:32px;border-radius:9px;font-weight:600}
+.btn.danger{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+h2{font-size:14px;margin:14px 2px 7px;color:var(--mut);font-weight:600}
+.dayh{font-size:13px;color:var(--mut);margin:10px 2px 5px;font-weight:600}
+.it{background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:6px;display:flex;gap:10px;align-items:center}
+.it .m{flex:1;min-width:0}
+.it .a{font-weight:700;font-size:15.5px}
+.it .s{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it.void .a{text-decoration:line-through;color:var(--mut)}
+.tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}
+.tag.g{background:#e4f5ec;color:var(--grn)}.tag.r{background:var(--red2);color:var(--red)}.tag.n{background:#eef1f0;color:var(--mut)}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+.nav div{display:flex;max-width:520px;width:100%}
+.nav button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
+.nav button svg{width:22px;height:22px}
+.nav button.on{color:var(--pri);font-weight:700}
+.grid3{display:grid;grid-template-columns:52px 1fr 1fr;gap:6px;align-items:center}
+.grid3 .h{font-size:12px;color:var(--mut);text-align:center}
+.grid3 .c{font-weight:700}
+.stock{display:flex;align-items:center;gap:12px}
+.stock .code{width:52px;height:52px;border-radius:12px;background:var(--pri2);color:var(--pri);font-weight:700;display:flex;align-items:center;justify-content:center}
+.stock .v{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.stock .v span{font-size:12px;color:var(--mut);display:block}
+.stock .v b{font-size:16px}
+.neg{color:var(--red)}
+.lad{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:15px}
+.lad .k{color:var(--mut)}.lad .v{font-weight:700;text-align:right}
+.pair{font-weight:700;margin-bottom:6px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+.kpi{background:#fff;border-radius:12px;padding:10px 12px}
+.kpi span{font-size:12px;color:var(--mut);display:block}
+.kpi b{font-size:21px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-size:12px;color:var(--mut);font-weight:600}
+.bars{display:flex;align-items:flex-end;gap:4px;height:110px;padding-top:6px}
+.bars .b{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px}
+.bars .b i{display:block;width:100%;background:var(--pri);border-radius:4px 4px 0 0;min-height:2px}
+.bars .b em{font-style:normal;font-size:10px;color:var(--mut)}
+.bars .b u{text-decoration:none;font-size:10px;font-weight:700}
+.chk{display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14.5px}
+.chk input{width:20px;height:20px;accent-color:var(--pri)}
+.perm{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.center{min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:24px}
+.logo{font-size:26px;font-weight:700;color:var(--pri);text-align:center;margin-bottom:4px}
+.sub{text-align:center;color:var(--mut);margin-bottom:18px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#14231f;color:#fff;padding:10px 16px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20;max-width:90vw;text-align:center}
+#toast.show{opacity:.96}#toast.err{background:var(--red)}
+.ref{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;color:var(--ink);letter-spacing:.3px}
+.saved{background:#e4f5ec;border:1.5px solid var(--grn);border-radius:var(--r);padding:10px 12px;margin-bottom:10px;display:flex;align-items:center;gap:10px}
+.saved div{flex:1;min-width:0}.saved span{font-size:12.5px;color:var(--grn);display:block;font-weight:600}
+.saved b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;letter-spacing:1.5px;display:block}
+.saved em{font-style:normal;font-size:13px;color:var(--mut)}
+.mut{color:var(--mut);font-size:13px}
+.empty{text-align:center;color:var(--mut);padding:18px;font-size:14px}
+.link{background:none;border:0;color:var(--pri);font-weight:600;padding:8px;width:100%}
+</style>
+</head>
+<body>
+<div id="app"><div class="center"><div class="sub">ກຳລັງໂຫຼດ…</div></div></div>
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = 'https://uhlgamgtzmfnpnzembbf.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_FFDBFaskTSJLYlW-J4qwFA_qBlRm2mD';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const $ = (s, el = document) => el.querySelector(s);
+const app = $('#app');
+const CCY = ['LAK', 'THB', 'USD'];
+const S = {
+  user: null, p: null, tab: null, authMode: 'login',
+  cur: {}, levels: {}, rates: {}, names: {},
+  ex: { from: 'THB', to: 'LAK', inM: 'cash', outM: 'cash' }, exList: [],
+  cashType: 'deposit', cashList: [], stock: null,
+  editRates: false, adminTab: 'mon', range: 'today', mon: null, staff: [], chan: null
+};
+
+/* ---------- helpers ---------- */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dec = c => (S.cur[c] ? S.cur[c].decimals : (c === 'USD' ? 2 : 0));
+const fmt = (n, d = 0) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: d });
+const money = (c, n) => c + ' ' + fmt(n, dec(c));
+const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return isFinite(n) ? n : 0; };
+const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Vientiane' }).format(new Date());
+const addDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+const dLabel = d => { const [y, m, dd] = d.split('-'); return dd + '/' + m + '/' + y; };
+const tLabel = ts => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Vientiane', hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
+const isAdmin = () => S.p && S.p.active && S.p.role === 'admin';
+const can = k => S.p && S.p.active && (S.p.role === 'admin' || S.p[k]);
+let toastT;
+function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'show' + (err ? ' err' : ''); clearTimeout(toastT); toastT = setTimeout(() => t.className = '', err ? 4500 : 2200); }
+function fail(e) { console.error(e); toast('ຜິດພາດ: ' + (e && e.message ? e.message : e), true); }
+function moneyInput(el) {
+  let v = el.value.replace(/[^\d.]/g, ''); const i = v.indexOf('.');
+  if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/\./g, '').slice(0, 2);
+  const [a, b] = v.split('.'); el.value = (a ? Number(a).toLocaleString('en-US') : '') + (b !== undefined ? '.' + b : '');
+}
+const rnd = (x, d) => { const f = Math.pow(10, d); return Math.round((x + Number.EPSILON) * f) / f; };
+function levelOf(c, amt) { let l = 1; for (const k of [2, 3]) if (S.levels[c] && S.levels[c][k] != null && amt >= S.levels[c][k]) l = k; return l; }
+function quote(from, to, amt) {
+  if (!amt || amt <= 0 || from === to || !S.rates.LAK) return null;
+  const L = levelOf(from, amt), r = (q, s) => S.rates[q][s][L];
+  const lb = r('LAK', 'buy'), ls = r('LAK', 'sell'), ub = r('USD', 'buy'), us = r('USD', 'sell'), d = dec(to);
+  let rate, total;
+  if (from === 'THB' && to === 'LAK') { rate = ls; total = amt * ls; }
+  else if (from === 'LAK' && to === 'THB') { rate = lb; total = amt / lb; }
+  else if (from === 'USD' && to === 'THB') { rate = ub; total = amt * ub; }
+  else if (from === 'THB' && to === 'USD') { rate = us; total = amt / us; }
+  else if (from === 'LAK' && to === 'USD') { rate = lb * us; total = amt / lb / us; }
+  else { rate = ub * ls; total = amt * ub * ls; }
+  return { level: L, rate, total: rnd(total, d) };
+}
+function rateText(from, to, rate) {
+  if (from === 'LAK' || to === 'LAK') { const o = from === 'LAK' ? to : from; return '1 ' + o + ' = ' + fmt(rate, 2) + ' LAK'; }
+  return '1 USD = ' + fmt(rate, 2) + ' THB';
+}
+const who = id => esc(S.names[id] || '');
+const ICON = {
+  ex: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h13l-3-3M17 17H4l3 3"/></svg>',
+  cash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12m0 0l-4-4m4 4l4-4M5 20h14"/></svg>',
+  stock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 15h2"/></svg>',
+  rates: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9m6 10V5m6 14v-7m4 7H2"/></svg>',
+  admin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.800-1-8-4.500-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>'
+};
+function tabs() {
+  return [
+    { id: 'ex', label: 'ແລກເງິນ', show: can('can_exchange') },
+    { id: 'cash', label: 'ຝາກ-ຖອນ', show: can('can_cash') },
+    { id: 'stock', label: 'ຄັງເງິນ', show: can('can_view_stock') },
+    { id: 'rates', label: 'ເລດ', show: can('can_view_rates') || can('can_edit_rates') },
+    { id: 'admin', label: 'ແອດມິນ', show: isAdmin() }
+  ].filter(t => t.show);
+}
+
+/* ---------- data ---------- */
+async function loadProfile() {
+  const { data, error } = await sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle();
+  if (error) throw error; S.p = data;
+}
+async function loadConfig() {
+  const [c, l, r, n] = await Promise.all([
+    sb.from('currencies').select('*').order('sort'),
+    sb.from('levels').select('*'), sb.from('rates').select('*'),
+    sb.from('profiles').select('id,display_name,email')
+  ]);
+  if (c.error) throw c.error;
+  S.cur = {}; (c.data || []).forEach(x => S.cur[x.code] = x);
+  S.levels = {}; (l.data || []).forEach(x => { (S.levels[x.currency] ||= {})[x.level] = Number(x.min_amount); });
+  S.rates = {}; (r.data || []).forEach(x => { ((S.rates[x.quote] ||= {})[x.side] ||= {})[x.level] = Number(x.rate); });
+  S.names = {}; (n.data || []).forEach(x => S.names[x.id] = x.display_name || x.email);
+}
+async function loadEx() {
+  const { data, error } = await sb.from('exchanges').select('*').gte('biz_date', addDays(today(), -1)).order('created_at', { ascending: false }).limit(200);
+  if (error) throw error; S.exList = data || [];
+}
+async function loadCash() {
+  const { data, error } = await sb.from('cash_movements').select('*').order('created_at', { ascending: false }).limit(60);
+  if (error) throw error; S.cashList = data || [];
+}
+async function loadStock() { const { data, error } = await sb.rpc('get_stock'); if (error) throw error; S.stock = data || []; }
+function rangeDates() {
+  const t = today();
+  if (S.range === '7d') return [addDays(t, -6), t];
+  if (S.range === 'month') return [t.slice(0, 8) + '01', t];
+  return [t, t];
+}
+async function loadMon() {
+  const [a, b] = rangeDates(), from14 = addDays(today(), -13);
+  const [ex, days, st] = await Promise.all([
+    sb.from('exchanges').select('*').gte('biz_date', a).lte('biz_date', b).order('created_at', { ascending: false }).limit(5000),
+    sb.from('exchanges').select('biz_date,profit_thb,voided').gte('biz_date', from14).limit(10000),
+    sb.rpc('get_stock')
+  ]);
+  if (ex.error) throw ex.error;
+  S.mon = { ex: ex.data || [], days: days.data || [], stock: st.data || [] };
+}
+async function loadStaff() {
+  const { data, error } = await sb.from('profiles').select('*').order('created_at');
+  if (error) throw error; S.staff = data || [];
+}
+
+/* ---------- auth screens ---------- */
+function viewAuth() {
+  const reg = S.authMode === 'register';
+  app.innerHTML = `<div class="center">
+    <div class="logo">ແລກເງິນ</div><div class="sub">LAK · THB · USD</div>
+    <div class="card">
+      ${reg ? '<div class="fld"><p class="lbl">ຊື່</p><input class="inp" id="a_name" autocomplete="name"></div>' : ''}
+      <div class="fld"><p class="lbl">ອີເມວ</p><input class="inp" id="a_email" type="email" autocomplete="email" inputmode="email"></div>
+      <div class="fld"><p class="lbl">ລະຫັດຜ່ານ</p><input class="inp" id="a_pass" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}"></div>
+      <button class="btn" data-act="${reg ? 'register' : 'login'}">${reg ? 'ສະໝັກບັນຊີ' : 'ເຂົ້າສູ່ລະບົບ'}</button>
+      <button class="link" data-act="authMode">${reg ? 'ມີບັນຊີແລ້ວ? ເຂົ້າສູ່ລະບົບ' : 'ຍັງບໍ່ມີບັນຊີ? ສະໝັກ'}</button>
+    </div></div>`;
+}
+function viewPending() {
+  app.innerHTML = `<div class="center"><div class="logo">ແລກເງິນ</div>
+    <div class="card" style="text-align:center"><p style="font-weight:700;margin:6px 0">ລໍຖ້າແອດມິນອະນຸມັດ</p>
+    <p class="mut">${esc(S.user.email)}</p>
+    <button class="btn ghost" data-act="reload" style="margin-top:10px">ກວດຄືນໃໝ່</button>
+    <button class="link" data-act="logout">ອອກຈາກລະບົບ</button></div></div>`;
+}
+
+/* ---------- shell ---------- */
+function shell(inner) {
+  const ts = tabs();
+  app.innerHTML = `<div class="top"><h1>${esc(ts.find(t => t.id === S.tab)?.label || '')}<small>${esc(S.p.display_name || S.user.email)}${isAdmin() ? ' · ແອດມິນ' : ''}</small></h1>
+    <button data-act="refresh">ໂຫຼດໃໝ່</button><button data-act="logout">ອອກ</button></div>
+    <div class="wrap" id="view">${inner}</div>
+    <nav class="nav"><div>${ts.map(t => `<button class="${t.id === S.tab ? 'on' : ''}" data-tab="${t.id}">${ICON[t.id]}${t.label}</button>`).join('')}</div></nav>`;
+}
+const seg = (name, opts, val, cls = '') => `<div class="seg ${cls}">${opts.map(o => `<button data-seg="${name}" data-val="${o[0]}" class="${o[0] === val ? 'on' : ''}">${o[1]}</button>`).join('')}</div>`;
+const METH = [['cash', 'ເງິນສົດ'], ['transfer', 'ເງິນໂອນ'], ['both', 'ທັງສອງ']];
+
+/* ---------- exchange ---------- */
+function exItem(e, adminCtl) {
+  const m = [tLabel(e.created_at), rateText(e.from_ccy, e.to_ccy, e.rate), 'L' + e.level];
+  if (Number(e.in_transfer) > 0 || Number(e.out_transfer) > 0) m.push('ໂອນ');
+  if (S.names[e.created_by] && (isAdmin() || can('can_view_all'))) m.push(S.names[e.created_by]);
+  if (e.remark) m.push(e.remark);
+  return `<div class="it ${e.voided ? 'void' : ''}"><div class="m"><div class="a">${money(e.from_ccy, e.from_amount)} → ${money(e.to_ccy, e.to_amount)}</div>
+    <div class="s"><span class="ref">${esc(e.ref_code || '')}</span> · #${e.no} · ${m.map(esc).join(' · ')}</div></div>
+    ${e.voided ? '<span class="tag n">ຍົກເລີກແລ້ວ</span>' : ''}
+    ${adminCtl && isAdmin() ? `<button class="btn sm ${e.voided ? 'ghost' : 'danger'}" data-act="voidEx" data-id="${e.id}" data-v="${e.voided ? 0 : 1}">${e.voided ? 'ກູ້ຄືນ' : 'ຍົກເລີກ'}</button>` : ''}</div>`;
+}
+function groupByDay(list, itemFn) {
+  if (!list.length) return '<div class="empty">ຍັງບໍ່ມີລາຍການ</div>';
+  let out = '', d = null;
+  for (const x of list) { if (x.biz_date !== d) { d = x.biz_date; out += `<div class="dayh">${d === today() ? 'ມື້ນີ້' : dLabel(d)}</div>`; } out += itemFn(x); }
+  return out;
+}
+function viewEx() {
+  const x = S.ex;
+  shell(`<div class="card">
+    <div class="fld"><p class="lbl">ລູກຄ້າເອົາມາ</p>${seg('from', CCY.map(c => [c, c]), x.from)}</div>
+    <div class="fld"><p class="lbl">ລູກຄ້າໄດ້ຮັບ</p>${seg('to', CCY.map(c => [c, c]), x.to)}</div>
+    <div class="fld"><p class="lbl">ຈຳນວນເງິນ (<span id="ex_fc">${x.from}</span>)</p><input class="inp big" id="ex_amt" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+    <div class="res"><div class="meta" id="ex_meta"><span class="mut">ໃສ່ຈຳນວນເງິນ</span></div><div class="tot" id="ex_tot"><small>${x.to}</small>0</div></div>
+    <div class="fld"><p class="lbl">ຮັບຈາກລູກຄ້າ</p>${seg('inM', METH, x.inM, 'sm')}
+      <input class="inp" id="ex_inT" inputmode="decimal" placeholder="ຈຳນວນໂອນ (${x.from})" style="margin-top:6px;display:${x.inM === 'both' ? 'block' : 'none'}"></div>
+    <div class="fld"><p class="lbl">ຈ່າຍໃຫ້ລູກຄ້າ</p>${seg('outM', METH, x.outM, 'sm')}
+      <input class="inp" id="ex_outT" inputmode="decimal" placeholder="ຈຳນວນໂອນ (${x.to})" style="margin-top:6px;display:${x.outM === 'both' ? 'block' : 'none'}"></div>
+    <div class="fld"><input class="inp" id="ex_rem" placeholder="ໝາຍເຫດ (ຖ້າມີ)" maxlength="200"></div>
+    <button class="btn" id="ex_save" data-act="saveEx" disabled>ບັນທຶກ</button></div>
+    <div id="ex_list">${groupByDay(S.exList, e => exItem(e, false))}</div>`);
+}
+function updQuote() {
+  const amtEl = $('#ex_amt'); if (!amtEl) return;
+  const q = quote(S.ex.from, S.ex.to, num(amtEl.value));
+  $('#ex_tot').innerHTML = `<small>${S.ex.to}</small>${q ? fmt(q.total, dec(S.ex.to)) : '0'}`;
+  $('#ex_meta').innerHTML = q ? `<b>ລະດັບ ${q.level}</b><br>${esc(rateText(S.ex.from, S.ex.to, q.rate))}` : '<span class="mut">ໃສ່ຈຳນວນເງິນ</span>';
+  $('#ex_save').disabled = !(q && q.total > 0);
+  S.ex.q = q;
+}
+async function saveEx() {
+  const x = S.ex, amt = num($('#ex_amt').value), q = quote(x.from, x.to, amt); if (!q) return;
+  const inT = x.inM === 'cash' ? 0 : x.inM === 'transfer' ? amt : num($('#ex_inT').value);
+  const outT = x.outM === 'cash' ? 0 : x.outM === 'transfer' ? q.total : num($('#ex_outT').value);
+  if (inT > amt || outT > q.total) return toast('ຈຳນວນໂອນຫຼາຍກວ່າຍອດ', true);
+  const b = $('#ex_save'); b.disabled = true;
+  const { data, error } = await sb.rpc('create_exchange', { p_from: x.from, p_to: x.to, p_amount: amt, p_in_transfer: inT, p_out_transfer: outT, p_remark: $('#ex_rem').value });
+  if (error) { b.disabled = false; return fail(error); }
+  S.ex.inM = 'cash'; S.ex.outM = 'cash';
+  await loadEx().catch(fail); viewEx();
+  savedBox(data.ref_code, money(data.from_ccy, data.from_amount) + ' → ' + money(data.to_ccy, data.to_amount));
+}
+
+function savedBox(code, text) {
+  const v = $('#view'); if (!v) return toast('ບັນທຶກແລ້ວ · ' + code);
+  v.insertAdjacentHTML('afterbegin', `<div class="saved" id="saved"><div><span>ບັນທຶກແລ້ວ · ລະຫັດອ້າງອີງ</span><b>${esc(code)}</b><em>${esc(text)}</em></div><button class="btn sm ghost" data-act="closeSaved">ປິດ</button></div>`);
+  window.scrollTo(0, 0);
+}
+
+/* ---------- cash (deposit / withdraw) ---------- */
+function cashItem(m) {
+  const parts = [];
+  for (const c of CCY) { const k = c.toLowerCase(), t = Number(m['cash_' + k]) + Number(m['transfer_' + k]); if (t > 0) parts.push(money(c, t)); }
+  const s = [tLabel(m.created_at)];
+  if (CCY.some(c => Number(m['transfer_' + c.toLowerCase()]) > 0)) s.push('ມີໂອນ');
+  if (m.ref) s.push(m.ref); if (S.names[m.created_by]) s.push(S.names[m.created_by]); if (m.remark) s.push(m.remark);
+  return `<div class="it ${m.voided ? 'void' : ''}"><span class="tag ${m.type === 'deposit' ? 'g' : 'r'}">${m.type === 'deposit' ? 'ຝາກ' : 'ຖອນ'}</span>
+    <div class="m"><div class="a">${parts.join('  ·  ') || '-'}</div><div class="s"><span class="ref">${esc(m.ref_code || '')}</span> · ${s.map(esc).join(' · ')}</div></div>
+    ${m.voided ? '<span class="tag n">ຍົກເລີກແລ້ວ</span>' : ''}
+    ${isAdmin() ? `<button class="btn sm ${m.voided ? 'ghost' : 'danger'}" data-act="voidCash" data-id="${m.id}" data-v="${m.voided ? 0 : 1}">${m.voided ? 'ກູ້ຄືນ' : 'ຍົກເລີກ'}</button>` : ''}</div>`;
+}
+function viewCash() {
+  shell(`<div class="card">
+    <div class="fld">${seg('cashType', [['deposit', 'ຝາກເຂົ້າ'], ['withdraw', 'ຖອນອອກ']], S.cashType, S.cashType === 'withdraw' ? 'red' : '')}</div>
+    <div class="grid3 fld"><span></span><span class="h">ເງິນສົດ</span><span class="h">ເງິນໂອນ</span>
+      ${CCY.map(c => `<span class="c">${c}</span><input class="inp mi" id="c_cash_${c}" inputmode="decimal" placeholder="0"><input class="inp mi" id="c_tr_${c}" inputmode="decimal" placeholder="0">`).join('')}</div>
+    <div class="row fld"><input class="inp" id="c_ref" placeholder="SQ No." maxlength="80"><input class="inp" id="c_rem" placeholder="ໝາຍເຫດ" maxlength="200"></div>
+    <button class="btn" data-act="saveCash">ບັນທຶກ</button></div>
+    ${groupByDay(S.cashList, cashItem)}`);
+}
+async function saveCash() {
+  const row = { type: S.cashType, ref: $('#c_ref').value.trim() || null, remark: $('#c_rem').value.trim() || null };
+  let sum = 0;
+  for (const c of CCY) { const k = c.toLowerCase(); row['cash_' + k] = num($('#c_cash_' + c).value); row['transfer_' + k] = num($('#c_tr_' + c).value); sum += row['cash_' + k] + row['transfer_' + k]; }
+  if (sum <= 0) return toast('ໃສ່ຈຳນວນເງິນກ່ອນ', true);
+  const { data, error } = await sb.from('cash_movements').insert(row).select('ref_code').single();
+  if (error) return fail(error);
+  await loadCash().catch(fail); viewCash();
+  savedBox(data.ref_code, S.cashType === 'deposit' ? 'ຝາກເຂົ້າ' : 'ຖອນອອກ');
+}
+
+/* ---------- stock ---------- */
+const stockCards = list => (list || []).map(s => `<div class="card stock"><div class="code">${s.currency}</div><div class="v">
+  <div><span>ເງິນສົດ</span><b class="${s.cash < 0 ? 'neg' : ''}">${fmt(s.cash, dec(s.currency))}</b></div>
+  <div><span>ເງິນໂອນ</span><b class="${s.transfer < 0 ? 'neg' : ''}">${fmt(s.transfer, dec(s.currency))}</b></div></div></div>`).join('');
+function viewStock() { shell(`<h2>ຍອດຄົງເຫຼືອ</h2>${stockCards(S.stock)}`); }
+
+/* ---------- rates ---------- */
+const PAIRS = [['THB', 'LAK', 'LAK', 'sell'], ['LAK', 'THB', 'LAK', 'buy'], ['USD', 'THB', 'USD', 'buy'], ['THB', 'USD', 'USD', 'sell']];
+function ladder(from, to, q, side) {
+  const lv = S.levels[from] || {}, r = (S.rates[q] || {})[side] || {};
+  const rows = [['< ' + fmt(lv[2], 2) + ' ' + from, r[1]], [fmt(lv[2], 2) + '+ ' + from, r[2]], [fmt(lv[3], 2) + '+ ' + from, r[3]]];
+  return `<div class="card"><div class="pair">${from} ${esc(S.cur[from]?.name_lo || '')} → ${to} ${esc(S.cur[to]?.name_lo || '')}</div>
+    <div class="lad">${rows.map((x, i) => `<span class="k">ລະດັບ ${i + 1} · ${x[0]}</span><span class="v">${fmt(x[1], 4)}</span>`).join('')}</div></div>`;
+}
+function viewRates() {
+  if (S.editRates && can('can_edit_rates')) {
+    const rin = (q, s) => [1, 2, 3].map(l => `<td><input class="inp" style="padding:8px;text-align:right" inputmode="decimal" id="r_${q}_${s}_${l}" value="${S.rates[q][s][l]}"></td>`).join('');
+    shell(`<div class="card"><table><tr><th>ເລດ</th><th>ລະດັບ 1</th><th>ລະດັບ 2</th><th>ລະດັບ 3</th></tr>
+      <tr><td>LAK → THB<br><span class="mut">ກີບຕໍ່ 1 ບາດ</span></td>${rin('LAK', 'buy')}</tr>
+      <tr><td>THB → LAK<br><span class="mut">ກີບຕໍ່ 1 ບາດ</span></td>${rin('LAK', 'sell')}</tr>
+      <tr><td>USD → THB<br><span class="mut">ບາດຕໍ່ 1 ໂດລາ</span></td>${rin('USD', 'buy')}</tr>
+      <tr><td>THB → USD<br><span class="mut">ບາດຕໍ່ 1 ໂດລາ</span></td>${rin('USD', 'sell')}</tr></table></div>
+      ${isAdmin() ? `<div class="card"><p class="lbl">ຍອດຂັ້ນຕ່ຳຂອງແຕ່ລະລະດັບ</p><table><tr><th>ສະກຸນ</th><th>ລະດັບ 2 ຕັ້ງແຕ່</th><th>ລະດັບ 3 ຕັ້ງແຕ່</th></tr>
+      ${CCY.map(c => `<tr><td><b>${c}</b></td>${[2, 3].map(l => `<td><input class="inp mi" style="padding:8px;text-align:right" inputmode="decimal" id="l_${c}_${l}" value="${fmt(S.levels[c][l], 2)}"></td>`).join('')}</tr>`).join('')}</table></div>` : ''}
+      <button class="btn" data-act="saveRates">ບັນທຶກເລດ</button><button class="link" data-act="editRates">ກັບຄືນ</button>`);
+  } else {
+    shell(PAIRS.map(p => ladder(...p)).join('') + (can('can_edit_rates') ? '<button class="btn ghost" data-act="editRates">ແກ້ໄຂເລດ</button>' : ''));
+  }
+}
+async function saveRates() {
+  try {
+    for (const q of ['LAK', 'USD']) for (const s of ['buy', 'sell']) for (const l of [1, 2, 3]) {
+      const v = num($(`#r_${q}_${s}_${l}`).value);
+      if (v <= 0) throw new Error('ເລດບໍ່ຖືກຕ້ອງ');
+      if (v !== S.rates[q][s][l]) { const { error } = await sb.rpc('set_rate', { p_quote: q, p_side: s, p_level: l, p_rate: v }); if (error) throw error; }
+    }
+    if (isAdmin()) for (const c of CCY) {
+      const a = num($(`#l_${c}_2`).value), b = num($(`#l_${c}_3`).value);
+      if (!(a > 0 && b > a)) throw new Error(c + ': ລະດັບ 3 ຕ້ອງຫຼາຍກວ່າລະດັບ 2');
+      for (const [l, v] of [[2, a], [3, b]]) if (v !== S.levels[c][l]) { const { error } = await sb.rpc('set_level', { p_currency: c, p_level: l, p_min: v }); if (error) throw error; }
+    }
+    await loadConfig(); S.editRates = false; toast('ບັນທຶກເລດແລ້ວ'); viewRates();
+  } catch (e) { fail(e); }
+}
+
+/* ---------- admin ---------- */
+const PERMS = [['can_exchange', 'ແລກເງິນ'], ['can_cash', 'ຝາກ-ຖອນ'], ['can_view_stock', 'ເບິ່ງຄັງເງິນ'], ['can_view_rates', 'ເບິ່ງເລດ'], ['can_edit_rates', 'ແກ້ໄຂເລດ'], ['can_view_all', 'ເຫັນລາຍການທຸກຄົນ']];
+function viewAdmin() {
+  const head = `<div class="fld">${seg('adminTab', [['mon', 'ມອນິເຕີ'], ['staff', 'ພະນັກງານ & ສິດ']], S.adminTab)}</div>`;
+  if (S.adminTab === 'staff') return shell(head + S.staff.map(u => {
+    const me = u.id === S.user.id;
+    return `<div class="card"><div class="row"><div style="flex:1;min-width:0"><b>${esc(u.display_name || '')}</b>${u.role === 'admin' ? ' <span class="tag g">ແອດມິນ</span>' : ''}${!u.active ? ' <span class="tag r">ຍັງບໍ່ອະນຸມັດ</span>' : ''}<div class="mut" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email)}</div></div>
+      ${me ? '' : `<button class="btn sm ${u.active ? 'danger' : ''}" data-act="setP" data-id="${u.id}" data-k="active" data-v="${u.active ? 0 : 1}">${u.active ? 'ປິດການໃຊ້' : 'ອະນຸມັດ'}</button>`}</div>
+      ${u.role === 'admin' ? '<p class="mut" style="margin:8px 0 0">ແອດມິນເຂົ້າເຖິງໄດ້ທຸກຢ່າງ</p>' : `<div class="perm" style="margin-top:6px">${PERMS.map(p => `<label class="chk"><input type="checkbox" data-perm="${p[0]}" data-id="${u.id}" ${u[p[0]] ? 'checked' : ''}>${p[1]}</label>`).join('')}</div>`}
+      ${me ? '' : `<button class="link" style="text-align:left;padding:6px 0 0" data-act="setP" data-id="${u.id}" data-k="role" data-v="${u.role === 'admin' ? 'staff' : 'admin'}">${u.role === 'admin' ? 'ຖອດສິດແອດມິນ' : 'ຕັ້ງເປັນແອດມິນ'}</button>`}</div>`;
+  }).join(''));
+
+  const M = S.mon || { ex: [], days: [], stock: [] }, ok = M.ex.filter(e => !e.voided);
+  const profit = ok.reduce((a, e) => a + Number(e.profit_thb), 0);
+  const vol = {}; CCY.forEach(c => vol[c] = { in: 0, out: 0 });
+  ok.forEach(e => { vol[e.from_ccy].in += Number(e.from_amount); vol[e.to_ccy].out += Number(e.to_amount); });
+  const by = {}; ok.forEach(e => { const s = (by[e.created_by] ||= { n: 0, p: 0 }); s.n++; s.p += Number(e.profit_thb); });
+  const days = []; for (let i = 13; i >= 0; i--) days.push(addDays(today(), -i));
+  const dd = {}; days.forEach(d => dd[d] = { n: 0, p: 0 });
+  M.days.forEach(e => { if (!e.voided && dd[e.biz_date]) { dd[e.biz_date].n++; dd[e.biz_date].p += Number(e.profit_thb); } });
+  const mx = Math.max(1, ...days.map(d => dd[d].n));
+  shell(head + `<div class="fld">${seg('range', [['today', 'ມື້ນີ້'], ['7d', '7 ວັນ'], ['month', 'ເດືອນນີ້']], S.range, 'sm')}</div>
+    <div class="kpis"><div class="kpi"><span>ຈຳນວນລາຍການ</span><b>${fmt(ok.length)}</b></div>
+      <div class="kpi"><span>ກຳໄລໂດຍປະມານ (THB)</span><b>${fmt(profit, 2)}</b></div></div>
+    <div class="card"><p class="lbl">ຍອດແລກຕາມສະກຸນເງິນ</p><table><tr><th>ສະກຸນ</th><th>ຮັບເຂົ້າ</th><th>ຈ່າຍອອກ</th></tr>
+      ${CCY.map(c => `<tr><td><b>${c}</b></td><td>${fmt(vol[c].in, dec(c))}</td><td>${fmt(vol[c].out, dec(c))}</td></tr>`).join('')}</table></div>
+    <div class="card"><p class="lbl">ລາຍການຕໍ່ມື້ (14 ວັນ)</p><div class="bars">${days.map(d => `<div class="b" title="${dLabel(d)}: ${dd[d].n} · ${fmt(dd[d].p, 0)} THB"><u>${dd[d].n || ''}</u><i style="height:${Math.round(dd[d].n / mx * 78)}%"></i><em>${d.slice(8)}</em></div>`).join('')}</div></div>
+    <div class="card"><p class="lbl">ພະນັກງານ</p>${Object.keys(by).length ? `<table><tr><th>ຊື່</th><th>ລາຍການ</th><th>ກຳໄລ (THB)</th></tr>
+      ${Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([id, s]) => `<tr><td>${who(id) || '-'}</td><td>${fmt(s.n)}</td><td>${fmt(s.p, 2)}</td></tr>`).join('')}</table>` : '<div class="empty">ຍັງບໍ່ມີລາຍການ</div>'}</div>
+    <h2>ຍອດຄົງເຫຼືອ</h2>${stockCards(M.stock)}
+    <h2>ຄົ້ນຫາດ້ວຍລະຫັດອ້າງອີງ</h2>
+    <div class="row fld"><input class="inp" id="q_ref" placeholder="ເຊັ່ນ 17C51FBA" maxlength="8" autocapitalize="characters" style="text-transform:uppercase"><button class="btn sm" style="min-height:44px;padding:0 16px" data-act="findRef">ຄົ້ນຫາ</button></div>
+    <div id="q_out"></div>
+    <h2>ລາຍການແລກເງິນ</h2>${groupByDay(M.ex.slice(0, 300), e => exItem(e, true))}`);
+}
+async function setProfile(id, patch) {
+  const { error } = await sb.from('profiles').update(patch).eq('id', id);
+  if (error) return fail(error);
+  toast('ບັນທຶກແລ້ວ'); await loadStaff().catch(fail); viewAdmin();
+}
+
+/* ---------- routing ---------- */
+async function show(tab, reload = true) {
+  S.tab = tab;
+  try {
+    if (reload) {
+      if (tab === 'ex') await loadEx();
+      else if (tab === 'cash') await loadCash();
+      else if (tab === 'stock') await loadStock();
+      else if (tab === 'rates') await loadConfig();
+      else if (tab === 'admin') { if (S.adminTab === 'staff') await loadStaff(); else await loadMon(); }
+    }
+  } catch (e) { fail(e); }
+  ({ ex: viewEx, cash: viewCash, stock: viewStock, rates: viewRates, admin: viewAdmin })[tab]();
+}
+async function boot() {
+  const { data } = await sb.auth.getSession();
+  S.user = data.session ? data.session.user : null;
+  if (!S.user) return viewAuth();
+  try { await loadProfile(); } catch (e) { fail(e); }
+  if (!S.p || !S.p.active) return viewPending();
+  try { await loadConfig(); } catch (e) { fail(e); }
+  const ts = tabs();
+  if (!ts.length) return viewPending();
+  if (S.chan) sb.removeChannel(S.chan);
+  S.chan = sb.channel('live').on('postgres_changes', { event: '*', schema: 'public', table: 'exchanges' }, onLive)
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'cash_movements' }, onLive).subscribe();
+  show(ts.find(t => t.id === S.tab) ? S.tab : ts[0].id);
+}
+let liveT;
+function onLive() {
+  clearTimeout(liveT);
+  liveT = setTimeout(async () => {
+    try {
+      if (S.tab === 'admin' && S.adminTab === 'mon') { await loadMon(); viewAdmin(); }
+      else if (S.tab === 'stock') { await loadStock(); viewStock(); }
+      else if (S.tab === 'ex') { await loadEx(); const l = $('#ex_list'); if (l) l.innerHTML = groupByDay(S.exList, e => exItem(e, false)); }
+    } catch (e) { console.warn(e); }
+  }, 600);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (t.id === 'ex_amt' || t.id === 'ex_inT' || t.id === 'ex_outT' || t.classList.contains('mi')) moneyInput(t);
+  if (t.id === 'ex_amt') updQuote();
+});
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.dataset.perm) setProfile(t.dataset.id, { [t.dataset.perm]: t.checked });
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tab) return show(b.dataset.tab);
+  if (b.dataset.seg) {
+    const k = b.dataset.seg, v = b.dataset.val;
+    if (k === 'from' || k === 'to') {
+      const amt = $('#ex_amt').value, other = k === 'from' ? 'to' : 'from';
+      if (S.ex[other] === v) S.ex[other] = S.ex[k];
+      S.ex[k] = v; viewEx(); $('#ex_amt').value = amt; updQuote(); return;
+    }
+    if (k === 'inM' || k === 'outM') {
+      S.ex[k] = v; b.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+      $(k === 'inM' ? '#ex_inT' : '#ex_outT').style.display = v === 'both' ? 'block' : 'none'; return;
+    }
+    if (k === 'cashType') { S.cashType = v; return viewCash(); }
+    if (k === 'adminTab') { S.adminTab = v; return show('admin'); }
+    if (k === 'range') { S.range = v; return show('admin'); }
+  }
+  const act = b.dataset.act; if (!act) return;
+  try {
+    if (act === 'authMode') { S.authMode = S.authMode === 'login' ? 'register' : 'login'; return viewAuth(); }
+    if (act === 'login' || act === 'register') {
+      const email = $('#a_email').value.trim(), password = $('#a_pass').value;
+      if (!email || password.length < 6) return toast('ໃສ່ອີເມວ ແລະ ລະຫັດຜ່ານ (6 ຕົວຂຶ້ນໄປ)', true);
+      b.disabled = true;
+      if (act === 'login') {
+        const { error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) { b.disabled = false; return fail(error); }
+      } else {
+        const opt = { data: { display_name: $('#a_name').value.trim() } };
+        if (location.protocol.startsWith('http')) opt.emailRedirectTo = location.origin + location.pathname;
+        const { data, error } = await sb.auth.signUp({ email, password, options: opt });
+        if (error) { b.disabled = false; return fail(error); }
+        if (!data.session) { S.authMode = 'login'; viewAuth(); return toast('ກວດອີເມວເພື່ອຢືນຢັນ ແລ້ວເຂົ້າສູ່ລະບົບ'); }
+      }
+      return boot();
+    }
+    if (act === 'logout') { await sb.auth.signOut(); S.user = S.p = null; S.tab = null; return viewAuth(); }
+    if (act === 'reload') return boot();
+    if (act === 'refresh') { await loadProfile(); if (!S.p || !S.p.active) return viewPending(); await loadConfig(); return show(S.tab); }
+    if (act === 'closeSaved') { const s = $('#saved'); if (s) s.remove(); return; }
+    if (act === 'findRef') {
+      const code = $('#q_ref').value.trim().toUpperCase(); if (!code) return;
+      const [a, c] = await Promise.all([sb.from('exchanges').select('*').eq('ref_code', code), sb.from('cash_movements').select('*').eq('ref_code', code)]);
+      if (a.error) return fail(a.error);
+      const rows = (a.data || []).map(e => `<div class="dayh">${dLabel(e.biz_date)}</div>` + exItem(e, true))
+        .concat((c.data || []).map(m => `<div class="dayh">${dLabel(m.biz_date)}</div>` + cashItem(m)));
+      $('#q_out').innerHTML = rows.join('') || '<div class="empty">ບໍ່ພົບລະຫັດນີ້</div>'; return;
+    }
+    if (act === 'saveEx') return saveEx();
+    if (act === 'saveCash') return saveCash();
+    if (act === 'editRates') { S.editRates = !S.editRates; return viewRates(); }
+    if (act === 'saveRates') return saveRates();
+    if (act === 'voidEx' || act === 'voidCash') {
+      const v = b.dataset.v === '1';
+      if (v && !confirm('ຍົກເລີກລາຍການນີ້ບໍ?')) return;
+      const { error } = await sb.rpc(act === 'voidEx' ? 'void_exchange' : 'void_cash', { p_id: b.dataset.id, p_void: v });
+      if (error) return fail(error);
+      toast(v ? 'ຍົກເລີກແລ້ວ' : 'ກູ້ຄືນແລ້ວ'); return show(S.tab);
+    }
+    if (act === 'setP') {
+      const k = b.dataset.k, v = k === 'active' ? b.dataset.v === '1' : b.dataset.v;
+      if (k === 'role' && !confirm(v === 'admin' ? 'ຕັ້ງຄົນນີ້ເປັນແອດມິນບໍ?' : 'ຖອດສິດແອດມິນບໍ?')) return;
+      return setProfile(b.dataset.id, { [k]: v });
+    }
+  } catch (err) { fail(err); }
+});
+sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { S.user = S.p = null; viewAuth(); } });
+boot();
+</script>
+</body>
+</html>
