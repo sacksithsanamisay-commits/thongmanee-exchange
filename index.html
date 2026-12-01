@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f6b5c">
-<title>ແລກເງິນ</title>
+<title>Thongmanee Exchange</title>
+<meta name="application-name" content="Thongmanee Exchange">
+<meta name="apple-mobile-web-app-title" content="Thongmanee">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -224,7 +231,7 @@ async function loadStaff() {
 function viewAuth() {
   const reg = S.authMode === 'register';
   app.innerHTML = `<div class="center">
-    <div class="logo">ແລກເງິນ</div><div class="sub">LAK · THB · USD</div>
+    <div class="logo">Thongmanee Exchange</div><div class="sub">ແລກເງິນ · LAK · THB · USD</div>
     <div class="card">
       ${reg ? '<div class="fld"><p class="lbl">ຊື່</p><input class="inp" id="a_name" autocomplete="name"></div>' : ''}
       <div class="fld"><p class="lbl">ອີເມວ</p><input class="inp" id="a_email" type="email" autocomplete="email" inputmode="email"></div>
@@ -234,7 +241,7 @@ function viewAuth() {
     </div></div>`;
 }
 function viewPending() {
-  app.innerHTML = `<div class="center"><div class="logo">ແລກເງິນ</div>
+  app.innerHTML = `<div class="center"><div class="logo">Thongmanee Exchange</div>
     <div class="card" style="text-align:center"><p style="font-weight:700;margin:6px 0">ລໍຖ້າແອດມິນອະນຸມັດ</p>
     <p class="mut">${esc(S.user.email)}</p>
     <button class="btn ghost" data-act="reload" style="margin-top:10px">ກວດຄືນໃໝ່</button>
