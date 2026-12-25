@@ -54,6 +54,8 @@ h2{font-size:14px;margin:14px 2px 7px;color:var(--mut);font-weight:600}
 .it .a{font-weight:700;font-size:15.5px}
 .it .s{font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .it.void .a{text-decoration:line-through;color:var(--mut)}
+.it .rt{display:flex;flex-direction:column;align-items:flex-end;gap:5px;flex:none}
+.it .s.vd{color:var(--red);white-space:normal}
 .tag{display:inline-block;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}
 .tag.g{background:#e4f5ec;color:var(--grn)}.tag.r{background:var(--red2);color:var(--red)}.tag.n{background:#eef1f0;color:var(--mut)}
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
@@ -298,15 +300,28 @@ const seg = (name, opts, val, cls = '') => `<div class="seg ${cls}">${opts.map(o
 const METH = [['cash', 'ເງິນສົດ'], ['transfer', 'ເງິນໂອນ'], ['both', 'ທັງສອງ']];
 
 /* ---------- exchange ---------- */
+function statusCol(x, act) {
+  const mine = S.user && x.created_by === S.user.id && x.biz_date === today() && can('can_void');
+  const btn = x.voided
+    ? (isAdmin() ? `<button class="btn sm ghost" data-act="${act}" data-id="${x.id}" data-v="0">ກູ້ຄືນ</button>` : '')
+    : ((isAdmin() || mine) ? `<button class="btn sm danger" data-act="${act}" data-id="${x.id}" data-v="1">ຍົກເລີກ</button>` : '');
+  return `<div class="rt">${x.voided ? '<span class="tag r">ຍົກເລີກແລ້ວ</span>' : '<span class="tag g">ສຳເລັດ</span>'}${btn}</div>`;
+}
+function voidLine(x) {
+  if (!x.voided) return '';
+  const p = ['ຍົກເລີກ' + (x.voided_at ? ' ' + tLabel(x.voided_at) : '')];
+  if (S.names[x.voided_by]) p.push('ໂດຍ ' + S.names[x.voided_by]);
+  if (x.void_reason) p.push('ເຫດຜົນ: ' + x.void_reason);
+  return `<div class="s vd">${p.map(esc).join(' · ')}</div>`;
+}
 function exItem(e, adminCtl) {
   const m = [tLabel(e.created_at), 'L' + e.level];
   if (Number(e.in_transfer) > 0 || Number(e.out_transfer) > 0) m.push('ໂອນ');
   if (S.names[e.created_by] && (isAdmin() || can('can_view_all'))) m.push(S.names[e.created_by]);
   if (e.remark) m.push(e.remark);
   return `<div class="it ${e.voided ? 'void' : ''}"><div class="m"><div class="a">${money(e.from_ccy, e.from_amount)} → ${money(e.to_ccy, e.to_amount)}</div>
-    <div class="s"><span class="ref">${esc(e.ref_code || '')}</span> · #${e.no} · ${rateText(e.from_ccy, e.to_ccy, e.rate)} · ${m.map(esc).join(' · ')}</div></div>
-    ${e.voided ? '<span class="tag n">ຍົກເລີກແລ້ວ</span>' : ''}
-    ${adminCtl && isAdmin() ? `<button class="btn sm ${e.voided ? 'ghost' : 'danger'}" data-act="voidEx" data-id="${e.id}" data-v="${e.voided ? 0 : 1}">${e.voided ? 'ກູ້ຄືນ' : 'ຍົກເລີກ'}</button>` : ''}</div>`;
+    <div class="s"><span class="ref">${esc(e.ref_code || '')}</span> · #${e.no} · ${rateText(e.from_ccy, e.to_ccy, e.rate)} · ${m.map(esc).join(' · ')}</div>${voidLine(e)}</div>
+    ${statusCol(e, 'voidEx')}</div>`;
 }
 function groupByDay(list, itemFn) {
   if (!list.length) return '<div class="empty">ຍັງບໍ່ມີລາຍການ</div>';
@@ -364,9 +379,8 @@ function cashItem(m) {
   if (CCY.some(c => Number(m['transfer_' + c.toLowerCase()]) > 0)) s.push('ມີໂອນ');
   if (m.ref) s.push(m.ref); if (S.names[m.created_by]) s.push(S.names[m.created_by]); if (m.remark) s.push(m.remark);
   return `<div class="it ${m.voided ? 'void' : ''}"><span class="tag ${m.type === 'deposit' ? 'g' : 'r'}">${m.type === 'deposit' ? 'ຝາກ' : 'ຖອນ'}</span>
-    <div class="m"><div class="a">${parts.join('  ·  ') || '-'}</div><div class="s"><span class="ref">${esc(m.ref_code || '')}</span> · ${s.map(esc).join(' · ')}</div></div>
-    ${m.voided ? '<span class="tag n">ຍົກເລີກແລ້ວ</span>' : ''}
-    ${isAdmin() ? `<button class="btn sm ${m.voided ? 'ghost' : 'danger'}" data-act="voidCash" data-id="${m.id}" data-v="${m.voided ? 0 : 1}">${m.voided ? 'ກູ້ຄືນ' : 'ຍົກເລີກ'}</button>` : ''}</div>`;
+    <div class="m"><div class="a">${parts.join('  ·  ') || '-'}</div><div class="s"><span class="ref">${esc(m.ref_code || '')}</span> · ${s.map(esc).join(' · ')}</div>${voidLine(m)}</div>
+    ${statusCol(m, 'voidCash')}</div>`;
 }
 function viewCash() {
   shell(`<div class="card">
@@ -435,10 +449,10 @@ async function saveRates() {
 }
 
 /* ---------- admin ---------- */
-const PERM_LBL = { active: 'ເປີດໃຊ້ບັນຊີ', role: 'ສິດແອດມິນ', can_exchange: 'ແລກເງິນ', can_cash: 'ຝາກ-ຖອນ', can_view_stock: 'ເບິ່ງຄັງເງິນ', can_view_rates: 'ເບິ່ງເລດ', can_edit_rates: 'ແກ້ໄຂເລດ', can_view_all: 'ເຫັນລາຍການທຸກຄົນ' };
+const PERM_LBL = { active: 'ເປີດໃຊ້ບັນຊີ', role: 'ສິດແອດມິນ', can_exchange: 'ແລກເງິນ', can_cash: 'ຝາກ-ຖອນ', can_view_stock: 'ເບິ່ງຄັງເງິນ', can_view_rates: 'ເບິ່ງເລດ', can_edit_rates: 'ແກ້ໄຂເລດ', can_view_all: 'ເຫັນລາຍການທຸກຄົນ', can_void: 'ຍົກເລີກລາຍການ' };
 const RATE_LBL = { LAK_buy: 'LAK → THB', LAK_sell: 'THB → LAK', USD_buy: 'USD → THB', USD_sell: 'THB → USD' };
 function actText(a) {
-  const d = a.details || {}, ref = d.ref ? ` · <span class="ref">${esc(d.ref)}</span>` : '';
+  const d = a.details || {}, ref = (d.ref ? ` · <span class="ref">${esc(d.ref)}</span>` : '') + (d.reason ? ` · ເຫດຜົນ: ${esc(d.reason)}` : '');
   const exTxt = () => `${money(d.from, d.from_amount)} → ${money(d.to, d.to_amount)}`;
   const cashTxt = () => `${d.type === 'deposit' ? 'ຝາກເຂົ້າ' : 'ຖອນອອກ'} ${CCY.filter(c => Number(d[c]) > 0).map(c => money(c, d[c])).join(' · ')}`;
   switch (a.action) {
@@ -461,7 +475,7 @@ async function loadAct() {
   if (S.actWho) q = q.eq('actor', S.actWho);
   const { data, error } = await q; if (error) throw error; S.act = data || [];
 }
-const PERMS = [['can_exchange', 'ແລກເງິນ'], ['can_cash', 'ຝາກ-ຖອນ'], ['can_view_stock', 'ເບິ່ງຄັງເງິນ'], ['can_view_rates', 'ເບິ່ງເລດ'], ['can_edit_rates', 'ແກ້ໄຂເລດ'], ['can_view_all', 'ເຫັນລາຍການທຸກຄົນ']];
+const PERMS = [['can_exchange', 'ແລກເງິນ'], ['can_cash', 'ຝາກ-ຖອນ'], ['can_view_stock', 'ເບິ່ງຄັງເງິນ'], ['can_view_rates', 'ເບິ່ງເລດ'], ['can_edit_rates', 'ແກ້ໄຂເລດ'], ['can_view_all', 'ເຫັນລາຍການທຸກຄົນ'], ['can_void', 'ຍົກເລີກລາຍການຂອງຕົນເອງ']];
 function viewAdmin() {
   const head = `<div class="fld">${seg('adminTab', [['mon', 'ມອນິເຕີ'], ['staff', 'ພະນັກງານ & ສິດ'], ['act', 'ກິດຈະກຳ']], S.adminTab, 'sm')}</div>`;
   if (S.adminTab === 'act') {
@@ -650,8 +664,10 @@ document.addEventListener('click', async e => {
     if (act === 'saveRates') return saveRates();
     if (act === 'voidEx' || act === 'voidCash') {
       const v = b.dataset.v === '1';
-      if (v && !confirm('ຍົກເລີກລາຍການນີ້ບໍ?')) return;
-      const { error } = await sb.rpc(act === 'voidEx' ? 'void_exchange' : 'void_cash', { p_id: b.dataset.id, p_void: v });
+      let reason = null;
+      if (v) { reason = prompt('ຍົກເລີກລາຍການນີ້ບໍ?\nໃສ່ເຫດຜົນ (ຖ້າມີ) ແລ້ວກົດ OK'); if (reason === null) return; }
+      else if (!confirm('ກູ້ຄືນລາຍການນີ້ບໍ?')) return;
+      const { error } = await sb.rpc(act === 'voidEx' ? 'void_exchange' : 'void_cash', { p_id: b.dataset.id, p_void: v, p_reason: reason });
       if (error) return fail(error);
       toast(v ? 'ຍົກເລີກແລ້ວ' : 'ກູ້ຄືນແລ້ວ'); return show(S.tab);
     }
