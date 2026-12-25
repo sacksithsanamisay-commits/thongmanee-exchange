@@ -61,11 +61,12 @@ h2{font-size:14px;margin:14px 2px 7px;color:var(--mut);font-weight:600}
 .nav button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
 .nav button svg{width:22px;height:22px}
 .nav button.on{color:var(--pri);font-weight:700}
-.grid3{display:grid;grid-template-columns:52px 1fr 1fr;gap:6px;align-items:center}
+.grid3{display:grid;grid-template-columns:78px 1fr 1fr;gap:6px;align-items:center}
 .grid3 .h{font-size:12px;color:var(--mut);text-align:center}
 .grid3 .c{font-weight:700}
 .stock{display:flex;align-items:center;gap:12px}
-.stock .code{width:52px;height:52px;border-radius:12px;background:var(--pri2);color:var(--pri);font-weight:700;display:flex;align-items:center;justify-content:center}
+.stock .code{width:56px;height:56px;border-radius:14px;color:#fff;font-weight:600;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.stock .code b{font-size:24px;font-weight:700}
 .stock .v{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .stock .v span{font-size:12px;color:var(--mut);display:block}
 .stock .v b{font-size:16px}
@@ -99,6 +100,8 @@ th{font-size:12px;color:var(--mut);font-weight:600}
 .saved div{flex:1;min-width:0}.saved span{font-size:12.5px;color:var(--grn);display:block;font-weight:600}
 .saved b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;letter-spacing:1.5px;display:block}
 .saved em{font-style:normal;font-size:13px;color:var(--mut)}
+.cb{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#fff;font-weight:700;font-size:14px;line-height:1;margin-right:6px;vertical-align:-4px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 0 0 1.5px #fff}
+.pair .arr{color:var(--mut);margin:0 4px}
 .mut{color:var(--mut);font-size:13px}
 .empty{text-align:center;color:var(--mut);padding:18px;font-size:14px}
 .link{background:none;border:0;color:var(--pri);font-weight:600;padding:8px;width:100%}
@@ -127,7 +130,10 @@ const S = {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dec = c => (S.cur[c] ? S.cur[c].decimals : (c === 'USD' ? 2 : 0));
 const fmt = (n, d = 0) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: d });
-const money = (c, n) => c + ' ' + fmt(n, dec(c));
+const SYM = { LAK: '₭', THB: '฿', USD: '$' };
+const COL = { LAK: '#c62d3a', THB: '#2553a8', USD: '#1e8e5a' };
+const badge = c => `<span class="cb" style="background:${COL[c]}">${SYM[c]}</span>`;
+const money = (c, n) => SYM[c] + '\u00a0' + fmt(n, dec(c));
 const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return isFinite(n) ? n : 0; };
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Vientiane' }).format(new Date());
 const addDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
@@ -159,8 +165,8 @@ function quote(from, to, amt) {
   return { level: L, rate, total: rnd(total, d) };
 }
 function rateText(from, to, rate) {
-  if (from === 'LAK' || to === 'LAK') { const o = from === 'LAK' ? to : from; return '1 ' + o + ' = ' + fmt(rate, 2) + ' LAK'; }
-  return '1 USD = ' + fmt(rate, 2) + ' THB';
+  if (from === 'LAK' || to === 'LAK') { const o = from === 'LAK' ? to : from; return SYM[o] + '1 = ₭' + fmt(rate, 2); }
+  return '$1 = ฿' + fmt(rate, 2);
 }
 const who = id => esc(S.names[id] || '');
 const ICON = {
@@ -296,14 +302,14 @@ function groupByDay(list, itemFn) {
 function viewEx() {
   const x = S.ex;
   shell(`<div class="card">
-    <div class="fld"><p class="lbl">ລູກຄ້າເອົາມາ</p>${seg('from', CCY.map(c => [c, c]), x.from)}</div>
-    <div class="fld"><p class="lbl">ລູກຄ້າໄດ້ຮັບ</p>${seg('to', CCY.map(c => [c, c]), x.to)}</div>
-    <div class="fld"><p class="lbl">ຈຳນວນເງິນ (<span id="ex_fc">${x.from}</span>)</p><input class="inp big" id="ex_amt" inputmode="decimal" placeholder="0" autocomplete="off"></div>
-    <div class="res"><div class="meta" id="ex_meta"><span class="mut">ໃສ່ຈຳນວນເງິນ</span></div><div class="tot" id="ex_tot"><small>${x.to}</small>0</div></div>
+    <div class="fld"><p class="lbl">ລູກຄ້າເອົາມາ</p>${seg('from', CCY.map(c => [c, badge(c) + c]), x.from)}</div>
+    <div class="fld"><p class="lbl">ລູກຄ້າໄດ້ຮັບ</p>${seg('to', CCY.map(c => [c, badge(c) + c]), x.to)}</div>
+    <div class="fld"><p class="lbl">ຈຳນວນເງິນ (<span id="ex_fc">${SYM[x.from]} ${x.from}</span>)</p><input class="inp big" id="ex_amt" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+    <div class="res"><div class="meta" id="ex_meta"><span class="mut">ໃສ່ຈຳນວນເງິນ</span></div><div class="tot" id="ex_tot"><small>${SYM[x.to]}</small>0</div></div>
     <div class="fld"><p class="lbl">ຮັບຈາກລູກຄ້າ</p>${seg('inM', METH, x.inM, 'sm')}
-      <input class="inp" id="ex_inT" inputmode="decimal" placeholder="ຈຳນວນໂອນ (${x.from})" style="margin-top:6px;display:${x.inM === 'both' ? 'block' : 'none'}"></div>
+      <input class="inp" id="ex_inT" inputmode="decimal" placeholder="ຈຳນວນໂອນ (${SYM[x.from]} ${x.from})" style="margin-top:6px;display:${x.inM === 'both' ? 'block' : 'none'}"></div>
     <div class="fld"><p class="lbl">ຈ່າຍໃຫ້ລູກຄ້າ</p>${seg('outM', METH, x.outM, 'sm')}
-      <input class="inp" id="ex_outT" inputmode="decimal" placeholder="ຈຳນວນໂອນ (${x.to})" style="margin-top:6px;display:${x.outM === 'both' ? 'block' : 'none'}"></div>
+      <input class="inp" id="ex_outT" inputmode="decimal" placeholder="ຈຳນວນໂອນ (${SYM[x.to]} ${x.to})" style="margin-top:6px;display:${x.outM === 'both' ? 'block' : 'none'}"></div>
     <div class="fld"><input class="inp" id="ex_rem" placeholder="ໝາຍເຫດ (ຖ້າມີ)" maxlength="200"></div>
     <button class="btn" id="ex_save" data-act="saveEx" disabled>ບັນທຶກ</button></div>
     <div id="ex_list">${groupByDay(S.exList, e => exItem(e, false))}</div>`);
@@ -311,7 +317,7 @@ function viewEx() {
 function updQuote() {
   const amtEl = $('#ex_amt'); if (!amtEl) return;
   const q = quote(S.ex.from, S.ex.to, num(amtEl.value));
-  $('#ex_tot').innerHTML = `<small>${S.ex.to}</small>${q ? fmt(q.total, dec(S.ex.to)) : '0'}`;
+  $('#ex_tot').innerHTML = `<small>${SYM[S.ex.to]}</small>${q ? fmt(q.total, dec(S.ex.to)) : '0'}`;
   $('#ex_meta').innerHTML = q ? `<b>ລະດັບ ${q.level}</b><br>${esc(rateText(S.ex.from, S.ex.to, q.rate))}` : '<span class="mut">ໃສ່ຈຳນວນເງິນ</span>';
   $('#ex_save').disabled = !(q && q.total > 0);
   S.ex.q = q;
@@ -351,7 +357,7 @@ function viewCash() {
   shell(`<div class="card">
     <div class="fld">${seg('cashType', [['deposit', 'ຝາກເຂົ້າ'], ['withdraw', 'ຖອນອອກ']], S.cashType, S.cashType === 'withdraw' ? 'red' : '')}</div>
     <div class="grid3 fld"><span></span><span class="h">ເງິນສົດ</span><span class="h">ເງິນໂອນ</span>
-      ${CCY.map(c => `<span class="c">${c}</span><input class="inp mi" id="c_cash_${c}" inputmode="decimal" placeholder="0"><input class="inp mi" id="c_tr_${c}" inputmode="decimal" placeholder="0">`).join('')}</div>
+      ${CCY.map(c => `<span class="c">${badge(c)}${c}</span><input class="inp mi" id="c_cash_${c}" inputmode="decimal" placeholder="0"><input class="inp mi" id="c_tr_${c}" inputmode="decimal" placeholder="0">`).join('')}</div>
     <div class="row fld"><input class="inp" id="c_ref" placeholder="SQ No." maxlength="80"><input class="inp" id="c_rem" placeholder="ໝາຍເຫດ" maxlength="200"></div>
     <button class="btn" data-act="saveCash">ບັນທຶກ</button></div>
     ${groupByDay(S.cashList, cashItem)}`);
@@ -368,7 +374,7 @@ async function saveCash() {
 }
 
 /* ---------- stock ---------- */
-const stockCards = list => (list || []).map(s => `<div class="card stock"><div class="code">${s.currency}</div><div class="v">
+const stockCards = list => (list || []).map(s => `<div class="card stock"><div class="code" style="background:${COL[s.currency]}"><b>${SYM[s.currency]}</b>${s.currency}</div><div class="v">
   <div><span>ເງິນສົດ</span><b class="${s.cash < 0 ? 'neg' : ''}">${fmt(s.cash, dec(s.currency))}</b></div>
   <div><span>ເງິນໂອນ</span><b class="${s.transfer < 0 ? 'neg' : ''}">${fmt(s.transfer, dec(s.currency))}</b></div></div></div>`).join('');
 function viewStock() { shell(`<h2>ຍອດຄົງເຫຼືອ</h2>${stockCards(S.stock)}`); }
@@ -377,9 +383,10 @@ function viewStock() { shell(`<h2>ຍອດຄົງເຫຼືອ</h2>${stockC
 const PAIRS = [['THB', 'LAK', 'LAK', 'sell'], ['LAK', 'THB', 'LAK', 'buy'], ['USD', 'THB', 'USD', 'buy'], ['THB', 'USD', 'USD', 'sell']];
 function ladder(from, to, q, side) {
   const lv = S.levels[from] || {}, r = (S.rates[q] || {})[side] || {};
-  const rows = [['< ' + fmt(lv[2], 2) + ' ' + from, r[1]], [fmt(lv[2], 2) + '+ ' + from, r[2]], [fmt(lv[3], 2) + '+ ' + from, r[3]]];
-  return `<div class="card"><div class="pair">${from} ${esc(S.cur[from]?.name_lo || '')} → ${to} ${esc(S.cur[to]?.name_lo || '')}</div>
-    <div class="lad">${rows.map((x, i) => `<span class="k">ລະດັບ ${i + 1} · ${x[0]}</span><span class="v">${fmt(x[1], 4)}</span>`).join('')}</div></div>`;
+  const s = SYM[from], u = q === 'LAK' ? '₭' : '฿';
+  const rows = [['< ' + s + fmt(lv[2], 2), r[1]], [s + fmt(lv[2], 2) + '+', r[2]], [s + fmt(lv[3], 2) + '+', r[3]]];
+  return `<div class="card"><div class="pair">${badge(from)}${from} ${esc(S.cur[from]?.name_lo || '')} <span class="arr">→</span> ${badge(to)}${to} ${esc(S.cur[to]?.name_lo || '')}</div>
+    <div class="lad">${rows.map((x, i) => `<span class="k">ລະດັບ ${i + 1} · ${x[0]}</span><span class="v">${u}${fmt(x[1], 4)}</span>`).join('')}</div></div>`;
 }
 function viewRates() {
   if (S.editRates && can('can_edit_rates')) {
@@ -390,7 +397,7 @@ function viewRates() {
       <tr><td>USD → THB<br><span class="mut">ບາດຕໍ່ 1 ໂດລາ</span></td>${rin('USD', 'buy')}</tr>
       <tr><td>THB → USD<br><span class="mut">ບາດຕໍ່ 1 ໂດລາ</span></td>${rin('USD', 'sell')}</tr></table></div>
       ${isAdmin() ? `<div class="card"><p class="lbl">ຍອດຂັ້ນຕ່ຳຂອງແຕ່ລະລະດັບ</p><table><tr><th>ສະກຸນ</th><th>ລະດັບ 2 ຕັ້ງແຕ່</th><th>ລະດັບ 3 ຕັ້ງແຕ່</th></tr>
-      ${CCY.map(c => `<tr><td><b>${c}</b></td>${[2, 3].map(l => `<td><input class="inp mi" style="padding:8px;text-align:right" inputmode="decimal" id="l_${c}_${l}" value="${fmt(S.levels[c][l], 2)}"></td>`).join('')}</tr>`).join('')}</table></div>` : ''}
+      ${CCY.map(c => `<tr><td>${badge(c)}<b>${c}</b></td>${[2, 3].map(l => `<td><input class="inp mi" style="padding:8px;text-align:right" inputmode="decimal" id="l_${c}_${l}" value="${fmt(S.levels[c][l], 2)}"></td>`).join('')}</tr>`).join('')}</table></div>` : ''}
       <button class="btn" data-act="saveRates">ບັນທຶກເລດ</button><button class="link" data-act="editRates">ກັບຄືນ</button>`);
   } else {
     shell(PAIRS.map(p => ladder(...p)).join('') + (can('can_edit_rates') ? '<button class="btn ghost" data-act="editRates">ແກ້ໄຂເລດ</button>' : ''));
@@ -437,7 +444,7 @@ function viewAdmin() {
     <div class="kpis"><div class="kpi"><span>ຈຳນວນລາຍການ</span><b>${fmt(ok.length)}</b></div>
       <div class="kpi"><span>ກຳໄລໂດຍປະມານ (THB)</span><b>${fmt(profit, 2)}</b></div></div>
     <div class="card"><p class="lbl">ຍອດແລກຕາມສະກຸນເງິນ</p><table><tr><th>ສະກຸນ</th><th>ຮັບເຂົ້າ</th><th>ຈ່າຍອອກ</th></tr>
-      ${CCY.map(c => `<tr><td><b>${c}</b></td><td>${fmt(vol[c].in, dec(c))}</td><td>${fmt(vol[c].out, dec(c))}</td></tr>`).join('')}</table></div>
+      ${CCY.map(c => `<tr><td>${badge(c)}<b>${c}</b></td><td>${fmt(vol[c].in, dec(c))}</td><td>${fmt(vol[c].out, dec(c))}</td></tr>`).join('')}</table></div>
     <div class="card"><p class="lbl">ລາຍການຕໍ່ມື້ (14 ວັນ)</p><div class="bars">${days.map(d => `<div class="b" title="${dLabel(d)}: ${dd[d].n} · ${fmt(dd[d].p, 0)} THB"><u>${dd[d].n || ''}</u><i style="height:${Math.round(dd[d].n / mx * 78)}%"></i><em>${d.slice(8)}</em></div>`).join('')}</div></div>
     <div class="card"><p class="lbl">ພະນັກງານ</p>${Object.keys(by).length ? `<table><tr><th>ຊື່</th><th>ລາຍການ</th><th>ກຳໄລ (THB)</th></tr>
       ${Object.entries(by).sort((a, b) => b[1].n - a[1].n).map(([id, s]) => `<tr><td>${who(id) || '-'}</td><td>${fmt(s.n)}</td><td>${fmt(s.p, 2)}</td></tr>`).join('')}</table>` : '<div class="empty">ຍັງບໍ່ມີລາຍການ</div>'}</div>
