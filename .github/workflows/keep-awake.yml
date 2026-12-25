@@ -1,0 +1,24 @@
+name: Keep database awake
+
+# The free Supabase database pauses after about 7 days without activity.
+# This sends one small request twice a week so it stays awake.
+on:
+  schedule:
+    - cron: '17 3 * * 1,4'   # Monday and Thursday, 10:17 Vientiane time
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping the database
+        env:
+          SB_URL: https://uhlgamgtzmfnpnzembbf.supabase.co
+          # Public (anon) key - the same one the web page already uses.
+          SB_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVobGdhbWd0em1mbnBuemVtYmJmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYwOTc3MTYsImV4cCI6MjExMTY3MzcxNn0.kvqj3dIiNRrVR1wgftp88ZRsAkRXm82ex-M-z5xJKWs
+        run: |
+          curl -fsS --retry 3 --retry-delay 20 -X POST "$SB_URL/rest/v1/rpc/ping" \
+            -H "apikey: $SB_KEY" -H "Authorization: Bearer $SB_KEY" \
+            -H "Content-Type: application/json" -d '{}'
