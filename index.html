@@ -65,8 +65,8 @@ h2{font-size:14px;margin:14px 2px 7px;color:var(--mut);font-weight:600}
 .grid3 .h{font-size:12px;color:var(--mut);text-align:center}
 .grid3 .c{font-weight:700}
 .stock{display:flex;align-items:center;gap:12px}
-.stock .code{width:56px;height:56px;border-radius:14px;color:#fff;font-weight:600;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
-.stock .code b{font-size:24px;font-weight:700}
+.stock .code{width:60px;font-weight:700;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.stock .code .fl{width:54px;height:36px;margin:0;border-radius:5px}
 .stock .v{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .stock .v span{font-size:12px;color:var(--mut);display:block}
 .stock .v b{font-size:16px}
@@ -100,7 +100,12 @@ th{font-size:12px;color:var(--mut);font-weight:600}
 .saved div{flex:1;min-width:0}.saved span{font-size:12.5px;color:var(--grn);display:block;font-weight:600}
 .saved b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;letter-spacing:1.5px;display:block}
 .saved em{font-style:normal;font-size:13px;color:var(--mut)}
-.cb{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;color:#fff;font-weight:700;font-size:14px;line-height:1;margin-right:6px;vertical-align:-4px;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 0 0 1.5px #fff}
+.fl{display:inline-block;width:24px;height:16px;border-radius:3px;vertical-align:-2px;margin-right:6px;box-shadow:0 0 0 1px rgba(0,0,0,.18);flex:none}
+.it .s .fl,.res .meta .fl{width:18px;height:12px;margin:0 3px 0 0;vertical-align:-1.5px}
+.it .a .fl{margin-right:5px}
+.res .tot small .fl{width:27px;height:18px;vertical-align:0;margin-right:8px}
+.lad .v small{font-size:11px;color:var(--mut);font-weight:600}
+.seg button .fl{vertical-align:-2px}
 .pair .arr{color:var(--mut);margin:0 4px}
 .mut{color:var(--mut);font-size:13px}
 .empty{text-align:center;color:var(--mut);padding:18px;font-size:14px}
@@ -130,10 +135,14 @@ const S = {
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const dec = c => (S.cur[c] ? S.cur[c].decimals : (c === 'USD' ? 2 : 0));
 const fmt = (n, d = 0) => Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: d });
-const SYM = { LAK: '₭', THB: '฿', USD: '$' };
-const COL = { LAK: '#c62d3a', THB: '#2553a8', USD: '#1e8e5a' };
-const badge = c => `<span class="cb" style="background:${COL[c]}">${SYM[c]}</span>`;
-const money = (c, n) => SYM[c] + '\u00a0' + fmt(n, dec(c));
+const FLAG = {
+  LAK: '<rect width="30" height="20" fill="#ce1126"/><rect y="5" width="30" height="10" fill="#002868"/><circle cx="15" cy="10" r="4" fill="#fff"/>',
+  THB: '<rect width="30" height="20" fill="#a51931"/><rect y="3.333" width="30" height="13.334" fill="#f4f5f8"/><rect y="6.667" width="30" height="6.666" fill="#2d2a4a"/>',
+  USD: '<rect width="30" height="20" fill="#fff"/><path stroke="#b22234" stroke-width="1.54" d="M0 .77h30M0 3.85h30M0 6.92h30M0 10h30M0 13.08h30M0 16.15h30M0 19.23h30"/><rect width="13" height="10.77" fill="#3c3b6e"/><g fill="#fff"><circle cx="2.6" cy="2.2" r=".7"/><circle cx="6.5" cy="2.2" r=".7"/><circle cx="10.4" cy="2.2" r=".7"/><circle cx="4.55" cy="5.4" r=".7"/><circle cx="8.45" cy="5.4" r=".7"/><circle cx="2.6" cy="8.6" r=".7"/><circle cx="6.5" cy="8.6" r=".7"/><circle cx="10.4" cy="8.6" r=".7"/></g>'
+};
+const badge = c => `<svg class="fl" viewBox="0 0 30 20" role="img" aria-label="${c}">${FLAG[c] || ''}</svg>`;
+const money = (c, n) => badge(c) + fmt(n, dec(c));
+const moneyT = (c, n) => c + ' ' + fmt(n, dec(c));
 const num = v => { const n = parseFloat(String(v ?? '').replace(/,/g, '')); return isFinite(n) ? n : 0; };
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Vientiane' }).format(new Date());
 const addDays = (d, n) => { const t = new Date(d + 'T00:00:00Z'); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
@@ -165,8 +174,8 @@ function quote(from, to, amt) {
   return { level: L, rate, total: rnd(total, d) };
 }
 function rateText(from, to, rate) {
-  if (from === 'LAK' || to === 'LAK') { const o = from === 'LAK' ? to : from; return SYM[o] + '1 = ₭' + fmt(rate, 2); }
-  return '$1 = ฿' + fmt(rate, 2);
+  if (from === 'LAK' || to === 'LAK') { const o = from === 'LAK' ? to : from; return badge(o) + '1 = ' + badge('LAK') + fmt(rate, 2); }
+  return badge('USD') + '1 = ' + badge('THB') + fmt(rate, 2);
 }
 const who = id => esc(S.names[id] || '');
 const ICON = {
@@ -284,12 +293,12 @@ const METH = [['cash', 'ເງິນສົດ'], ['transfer', 'ເງິນໂ�
 
 /* ---------- exchange ---------- */
 function exItem(e, adminCtl) {
-  const m = [tLabel(e.created_at), rateText(e.from_ccy, e.to_ccy, e.rate), 'L' + e.level];
+  const m = [tLabel(e.created_at), 'L' + e.level];
   if (Number(e.in_transfer) > 0 || Number(e.out_transfer) > 0) m.push('ໂອນ');
   if (S.names[e.created_by] && (isAdmin() || can('can_view_all'))) m.push(S.names[e.created_by]);
   if (e.remark) m.push(e.remark);
   return `<div class="it ${e.voided ? 'void' : ''}"><div class="m"><div class="a">${money(e.from_ccy, e.from_amount)} → ${money(e.to_ccy, e.to_amount)}</div>
-    <div class="s"><span class="ref">${esc(e.ref_code || '')}</span> · #${e.no} · ${m.map(esc).join(' · ')}</div></div>
+    <div class="s"><span class="ref">${esc(e.ref_code || '')}</span> · #${e.no} · ${rateText(e.from_ccy, e.to_ccy, e.rate)} · ${m.map(esc).join(' · ')}</div></div>
     ${e.voided ? '<span class="tag n">ຍົກເລີກແລ້ວ</span>' : ''}
     ${adminCtl && isAdmin() ? `<button class="btn sm ${e.voided ? 'ghost' : 'danger'}" data-act="voidEx" data-id="${e.id}" data-v="${e.voided ? 0 : 1}">${e.voided ? 'ກູ້ຄືນ' : 'ຍົກເລີກ'}</button>` : ''}</div>`;
 }
@@ -304,12 +313,12 @@ function viewEx() {
   shell(`<div class="card">
     <div class="fld"><p class="lbl">ລູກຄ້າເອົາມາ</p>${seg('from', CCY.map(c => [c, badge(c) + c]), x.from)}</div>
     <div class="fld"><p class="lbl">ລູກຄ້າໄດ້ຮັບ</p>${seg('to', CCY.map(c => [c, badge(c) + c]), x.to)}</div>
-    <div class="fld"><p class="lbl">ຈຳນວນເງິນ (<span id="ex_fc">${SYM[x.from]} ${x.from}</span>)</p><input class="inp big" id="ex_amt" inputmode="decimal" placeholder="0" autocomplete="off"></div>
-    <div class="res"><div class="meta" id="ex_meta"><span class="mut">ໃສ່ຈຳນວນເງິນ</span></div><div class="tot" id="ex_tot"><small>${SYM[x.to]}</small>0</div></div>
+    <div class="fld"><p class="lbl">ຈຳນວນເງິນ <span id="ex_fc">${badge(x.from)}${x.from}</span></p><input class="inp big" id="ex_amt" inputmode="decimal" placeholder="0" autocomplete="off"></div>
+    <div class="res"><div class="meta" id="ex_meta"><span class="mut">ໃສ່ຈຳນວນເງິນ</span></div><div class="tot" id="ex_tot"><small>${badge(x.to)}</small>0</div></div>
     <div class="fld"><p class="lbl">ຮັບຈາກລູກຄ້າ</p>${seg('inM', METH, x.inM, 'sm')}
-      <input class="inp" id="ex_inT" inputmode="decimal" placeholder="ຈຳນວນໂອນ (${SYM[x.from]} ${x.from})" style="margin-top:6px;display:${x.inM === 'both' ? 'block' : 'none'}"></div>
+      <input class="inp" id="ex_inT" inputmode="decimal" placeholder="ຈຳນວນໂອນ (${x.from})" style="margin-top:6px;display:${x.inM === 'both' ? 'block' : 'none'}"></div>
     <div class="fld"><p class="lbl">ຈ່າຍໃຫ້ລູກຄ້າ</p>${seg('outM', METH, x.outM, 'sm')}
-      <input class="inp" id="ex_outT" inputmode="decimal" placeholder="ຈຳນວນໂອນ (${SYM[x.to]} ${x.to})" style="margin-top:6px;display:${x.outM === 'both' ? 'block' : 'none'}"></div>
+      <input class="inp" id="ex_outT" inputmode="decimal" placeholder="ຈຳນວນໂອນ (${x.to})" style="margin-top:6px;display:${x.outM === 'both' ? 'block' : 'none'}"></div>
     <div class="fld"><input class="inp" id="ex_rem" placeholder="ໝາຍເຫດ (ຖ້າມີ)" maxlength="200"></div>
     <button class="btn" id="ex_save" data-act="saveEx" disabled>ບັນທຶກ</button></div>
     <div id="ex_list">${groupByDay(S.exList, e => exItem(e, false))}</div>`);
@@ -317,8 +326,8 @@ function viewEx() {
 function updQuote() {
   const amtEl = $('#ex_amt'); if (!amtEl) return;
   const q = quote(S.ex.from, S.ex.to, num(amtEl.value));
-  $('#ex_tot').innerHTML = `<small>${SYM[S.ex.to]}</small>${q ? fmt(q.total, dec(S.ex.to)) : '0'}`;
-  $('#ex_meta').innerHTML = q ? `<b>ລະດັບ ${q.level}</b><br>${esc(rateText(S.ex.from, S.ex.to, q.rate))}` : '<span class="mut">ໃສ່ຈຳນວນເງິນ</span>';
+  $('#ex_tot').innerHTML = `<small>${badge(S.ex.to)}</small>${q ? fmt(q.total, dec(S.ex.to)) : '0'}`;
+  $('#ex_meta').innerHTML = q ? `<b>ລະດັບ ${q.level}</b><br>${rateText(S.ex.from, S.ex.to, q.rate)}` : '<span class="mut">ໃສ່ຈຳນວນເງິນ</span>';
   $('#ex_save').disabled = !(q && q.total > 0);
   S.ex.q = q;
 }
@@ -337,7 +346,7 @@ async function saveEx() {
 
 function savedBox(code, text) {
   const v = $('#view'); if (!v) return toast('ບັນທຶກແລ້ວ · ' + code);
-  v.insertAdjacentHTML('afterbegin', `<div class="saved" id="saved"><div><span>ບັນທຶກແລ້ວ · ລະຫັດອ້າງອີງ</span><b>${esc(code)}</b><em>${esc(text)}</em></div><button class="btn sm ghost" data-act="closeSaved">ປິດ</button></div>`);
+  v.insertAdjacentHTML('afterbegin', `<div class="saved" id="saved"><div><span>ບັນທຶກແລ້ວ · ລະຫັດອ້າງອີງ</span><b>${esc(code)}</b><em>${text}</em></div><button class="btn sm ghost" data-act="closeSaved">ປິດ</button></div>`);
   window.scrollTo(0, 0);
 }
 
@@ -374,7 +383,7 @@ async function saveCash() {
 }
 
 /* ---------- stock ---------- */
-const stockCards = list => (list || []).map(s => `<div class="card stock"><div class="code" style="background:${COL[s.currency]}"><b>${SYM[s.currency]}</b>${s.currency}</div><div class="v">
+const stockCards = list => (list || []).map(s => `<div class="card stock"><div class="code">${badge(s.currency)}${s.currency}</div><div class="v">
   <div><span>ເງິນສົດ</span><b class="${s.cash < 0 ? 'neg' : ''}">${fmt(s.cash, dec(s.currency))}</b></div>
   <div><span>ເງິນໂອນ</span><b class="${s.transfer < 0 ? 'neg' : ''}">${fmt(s.transfer, dec(s.currency))}</b></div></div></div>`).join('');
 function viewStock() { shell(`<h2>ຍອດຄົງເຫຼືອ</h2>${stockCards(S.stock)}`); }
@@ -383,10 +392,10 @@ function viewStock() { shell(`<h2>ຍອດຄົງເຫຼືອ</h2>${stockC
 const PAIRS = [['THB', 'LAK', 'LAK', 'sell'], ['LAK', 'THB', 'LAK', 'buy'], ['USD', 'THB', 'USD', 'buy'], ['THB', 'USD', 'USD', 'sell']];
 function ladder(from, to, q, side) {
   const lv = S.levels[from] || {}, r = (S.rates[q] || {})[side] || {};
-  const s = SYM[from], u = q === 'LAK' ? '₭' : '฿';
-  const rows = [['< ' + s + fmt(lv[2], 2), r[1]], [s + fmt(lv[2], 2) + '+', r[2]], [s + fmt(lv[3], 2) + '+', r[3]]];
+  const u = q === 'LAK' ? 'LAK' : 'THB';
+  const rows = [['< ' + fmt(lv[2], 2) + ' ' + from, r[1]], [fmt(lv[2], 2) + '+ ' + from, r[2]], [fmt(lv[3], 2) + '+ ' + from, r[3]]];
   return `<div class="card"><div class="pair">${badge(from)}${from} ${esc(S.cur[from]?.name_lo || '')} <span class="arr">→</span> ${badge(to)}${to} ${esc(S.cur[to]?.name_lo || '')}</div>
-    <div class="lad">${rows.map((x, i) => `<span class="k">ລະດັບ ${i + 1} · ${x[0]}</span><span class="v">${u}${fmt(x[1], 4)}</span>`).join('')}</div></div>`;
+    <div class="lad">${rows.map((x, i) => `<span class="k">ລະດັບ ${i + 1} · ${x[0]}</span><span class="v">${fmt(x[1], 4)} <small>${u}</small></span>`).join('')}</div></div>`;
 }
 function viewRates() {
   if (S.editRates && can('can_edit_rates')) {
