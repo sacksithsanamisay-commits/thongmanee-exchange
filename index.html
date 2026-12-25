@@ -228,7 +228,23 @@ async function loadStaff() {
 }
 
 /* ---------- auth screens ---------- */
+function authCard(inner) { app.innerHTML = `<div class="center"><div class="logo">Thongmanee Exchange</div><div class="sub">ແລກເງິນ · LAK · THB · USD</div><div class="card">${inner}</div></div>`; }
 function viewAuth() {
+  if (S.authMode === 'forgot') return authCard(`<p style="font-weight:700;margin:2px 0 8px">ລືມລະຫັດຜ່ານ</p>
+    <div class="fld"><p class="lbl">ອີເມວທີ່ໃຊ້ສະໝັກ</p><input class="inp" id="a_email" type="email" autocomplete="email" inputmode="email" value="${esc(S.resetEmail || '')}"></div>
+    <button class="btn" data-act="sendReset">ສົ່ງອີເມວຕັ້ງລະຫັດໃໝ່</button>
+    <button class="link" data-act="toPaste">ໄດ້ຮັບອີເມວແລ້ວ</button>
+    <button class="link" data-act="toLogin">ກັບຄືນ</button>`);
+  if (S.authMode === 'paste') return authCard(`<p style="font-weight:700;margin:2px 0 6px">ວາງລິ້ງຈາກອີເມວ</p>
+    <p class="mut" style="margin:0 0 8px">ເປີດອີເມວຈາກ Supabase · ກົດຄ້າງທີ່ປຸ່ມ/ລິ້ງ "Reset Password" · ເລືອກ "ຄັດລອກລິ້ງ" · ແລ້ວວາງໃສ່ບ່ອນນີ້. ຢ່າກົດເປີດລິ້ງ.</p>
+    <div class="fld"><textarea class="inp" id="a_link" rows="4" placeholder="https://…supabase.co/auth/v1/verify?token=…" style="font-size:13px"></textarea></div>
+    <button class="btn" data-act="useLink">ຕໍ່ໄປ</button>
+    <button class="link" data-act="toForgot">ສົ່ງອີເມວໃໝ່</button>
+    <button class="link" data-act="toLogin">ກັບຄືນ</button>`);
+  if (S.authMode === 'newpass') return authCard(`<p style="font-weight:700;margin:2px 0 8px">ຕັ້ງລະຫັດຜ່ານໃໝ່</p>
+    <div class="fld"><p class="lbl">ລະຫັດຜ່ານໃໝ່ (6 ຕົວຂຶ້ນໄປ)</p><input class="inp" id="a_pass" type="password" autocomplete="new-password"></div>
+    <div class="fld"><p class="lbl">ພິມອີກຄັ້ງ</p><input class="inp" id="a_pass2" type="password" autocomplete="new-password"></div>
+    <button class="btn" data-act="setPass">ບັນທຶກລະຫັດຜ່ານ</button>`);
   const reg = S.authMode === 'register';
   app.innerHTML = `<div class="center">
     <div class="logo">Thongmanee Exchange</div><div class="sub">ແລກເງິນ · LAK · THB · USD</div>
@@ -237,6 +253,7 @@ function viewAuth() {
       <div class="fld"><p class="lbl">ອີເມວ</p><input class="inp" id="a_email" type="email" autocomplete="email" inputmode="email"></div>
       <div class="fld"><p class="lbl">ລະຫັດຜ່ານ</p><input class="inp" id="a_pass" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}"></div>
       <button class="btn" data-act="${reg ? 'register' : 'login'}">${reg ? 'ສະໝັກບັນຊີ' : 'ເຂົ້າສູ່ລະບົບ'}</button>
+      ${reg ? '' : '<button class="link" data-act="toForgot">ລືມລະຫັດຜ່ານ?</button>'}
       <button class="link" data-act="authMode">${reg ? 'ມີບັນຊີແລ້ວ? ເຂົ້າສູ່ລະບົບ' : 'ຍັງບໍ່ມີບັນຊີ? ສະໝັກ'}</button>
     </div></div>`;
 }
@@ -451,6 +468,7 @@ async function show(tab, reload = true) {
   ({ ex: viewEx, cash: viewCash, stock: viewStock, rates: viewRates, admin: viewAdmin })[tab]();
 }
 async function boot() {
+  if (S.authMode === 'newpass') return viewAuth();
   const { data } = await sb.auth.getSession();
   S.user = data.session ? data.session.user : null;
   if (!S.user) return viewAuth();
@@ -506,6 +524,36 @@ document.addEventListener('click', async e => {
   }
   const act = b.dataset.act; if (!act) return;
   try {
+    if (act === 'toLogin') { S.authMode = 'login'; return viewAuth(); }
+    if (act === 'toForgot') { const e = $('#a_email'); if (e) S.resetEmail = e.value.trim(); S.authMode = 'forgot'; return viewAuth(); }
+    if (act === 'toPaste') { S.authMode = 'paste'; return viewAuth(); }
+    if (act === 'sendReset') {
+      const email = $('#a_email').value.trim(); if (!email) return toast('ໃສ່ອີເມວກ່ອນ', true);
+      b.disabled = true; S.resetEmail = email;
+      const opt = location.protocol.startsWith('http') ? { redirectTo: location.origin + location.pathname } : {};
+      const { error } = await sb.auth.resetPasswordForEmail(email, opt);
+      if (error) { b.disabled = false; return fail(error); }
+      S.authMode = 'paste'; viewAuth(); return toast('ສົ່ງອີເມວແລ້ວ · ກວດກ່ອງຈົດໝາຍ');
+    }
+    if (act === 'useLink') {
+      let t = $('#a_link').value.trim();
+      for (let i = 0; i < 2; i++) { try { t = decodeURIComponent(t); } catch (e) { break; } }
+      const m = t.match(/[?&#]token(?:_hash)?=([A-Za-z0-9_\-]+)/);
+      if (!m) return toast('ບໍ່ພົບລະຫັດໃນລິ້ງ · ຄັດລອກລິ້ງທັງໝົດຈາກອີເມວ', true);
+      b.disabled = true;
+      const { error } = await sb.auth.verifyOtp({ token_hash: m[1], type: 'recovery' });
+      if (error) { b.disabled = false; return fail(error); }
+      S.authMode = 'newpass'; return viewAuth();
+    }
+    if (act === 'setPass') {
+      const p1 = $('#a_pass').value, p2 = $('#a_pass2').value;
+      if (p1.length < 6) return toast('ລະຫັດຜ່ານຕ້ອງມີ 6 ຕົວຂຶ້ນໄປ', true);
+      if (p1 !== p2) return toast('ລະຫັດຜ່ານສອງຊ່ອງບໍ່ຄືກັນ', true);
+      b.disabled = true;
+      const { error } = await sb.auth.updateUser({ password: p1 });
+      if (error) { b.disabled = false; return fail(error); }
+      S.authMode = 'login'; toast('ຕັ້ງລະຫັດຜ່ານໃໝ່ແລ້ວ'); return boot();
+    }
     if (act === 'authMode') { S.authMode = S.authMode === 'login' ? 'register' : 'login'; return viewAuth(); }
     if (act === 'login' || act === 'register') {
       const email = $('#a_email').value.trim(), password = $('#a_pass').value;
@@ -553,7 +601,10 @@ document.addEventListener('click', async e => {
     }
   } catch (err) { fail(err); }
 });
-sb.auth.onAuthStateChange(ev => { if (ev === 'SIGNED_OUT') { S.user = S.p = null; viewAuth(); } });
+sb.auth.onAuthStateChange(ev => {
+  if (ev === 'PASSWORD_RECOVERY') { S.authMode = 'newpass'; viewAuth(); }
+  else if (ev === 'SIGNED_OUT') { S.user = S.p = null; viewAuth(); }
+});
 boot();
 </script>
 </body>
