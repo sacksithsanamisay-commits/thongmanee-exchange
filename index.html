@@ -63,6 +63,9 @@ h2{font-size:14px;margin:14px 2px 7px;color:var(--mut);font-weight:600}
 .nav button{flex:1;border:0;background:none;padding:9px 2px 8px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:2px}
 .nav button svg{width:22px;height:22px}
 .nav button.on{color:var(--pri);font-weight:700}
+.nav button{position:relative}
+.nav .dot{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:700;font-style:normal;line-height:18px;padding:0 5px}
+.card.req{border:1.5px solid var(--amb)}
 .grid3{display:grid;grid-template-columns:78px 1fr 1fr;gap:6px;align-items:center}
 .grid3 .h{font-size:12px;color:var(--mut);text-align:center}
 .grid3 .c{font-weight:700}
@@ -212,13 +215,14 @@ async function loadConfig() {
   const [c, l, r, n] = await Promise.all([
     sb.from('currencies').select('*').order('sort'),
     sb.from('levels').select('*'), sb.from('rates').select('*'),
-    sb.from('profiles').select('id,display_name,email')
+    sb.from('profiles').select('id,display_name,email,active,rejected')
   ]);
   if (c.error) throw c.error;
   S.cur = {}; (c.data || []).forEach(x => S.cur[x.code] = x);
   S.levels = {}; (l.data || []).forEach(x => { (S.levels[x.currency] ||= {})[x.level] = Number(x.min_amount); });
   S.rates = {}; (r.data || []).forEach(x => { ((S.rates[x.quote] ||= {})[x.side] ||= {})[x.level] = Number(x.rate); });
   S.names = {}; (n.data || []).forEach(x => S.names[x.id] = x.display_name || x.email);
+  S.pending = isAdmin() ? (n.data || []).filter(x => !x.active && !x.rejected).length : 0;
 }
 async function loadEx() {
   const { data, error } = await sb.from('exchanges').select('*').gte('biz_date', addDays(today(), -1)).order('created_at', { ascending: false }).limit(200);
@@ -272,7 +276,7 @@ function viewAuth() {
   app.innerHTML = `<div class="center">
     <div class="logo">Thongmanee Exchange</div><div class="sub">ແລກເງິນ<br><span class="flags">${CCY.map(c => badge(c) + c).join(" &nbsp; ")}</span></div>
     <div class="card">
-      ${reg ? '<div class="fld"><p class="lbl">ຊື່</p><input class="inp" id="a_name" autocomplete="name"></div>' : ''}
+      ${reg ? '<div class="fld"><p class="lbl">ຊື່ ແລະ ນາມສະກຸນ</p><input class="inp" id="a_name" autocomplete="name" maxlength="80"></div><div class="fld"><p class="lbl">ເບີໂທ</p><input class="inp" id="a_phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30"></div>' : ''}
       <div class="fld"><p class="lbl">ອີເມວ</p><input class="inp" id="a_email" type="email" autocomplete="email" inputmode="email"></div>
       <div class="fld"><p class="lbl">ລະຫັດຜ່ານ</p><input class="inp" id="a_pass" type="password" autocomplete="${reg ? 'new-password' : 'current-password'}"></div>
       <button class="btn" data-act="${reg ? 'register' : 'login'}">${reg ? 'ສະໝັກບັນຊີ' : 'ເຂົ້າສູ່ລະບົບ'}</button>
@@ -282,8 +286,9 @@ function viewAuth() {
 }
 function viewPending() {
   app.innerHTML = `<div class="center"><div class="logo">Thongmanee Exchange</div>
-    <div class="card" style="text-align:center"><p style="font-weight:700;margin:6px 0">ລໍຖ້າແອດມິນອະນຸມັດ</p>
+    <div class="card" style="text-align:center"><p style="font-weight:700;margin:6px 0">${S.p && S.p.rejected ? 'ບັນຊີນີ້ບໍ່ໄດ້ຮັບອະນຸມັດ' : 'ລໍຖ້າແອດມິນອະນຸມັດ'}</p>
     <p class="mut">${esc(S.user.email)}</p>
+    <p class="mut">${S.p && S.p.rejected ? 'ກະລຸນາຕິດຕໍ່ແອດມິນ' : 'ແອດມິນຕ້ອງກວດ ແລະ ອະນຸມັດກ່ອນ ຈຶ່ງຈະເຂົ້າໃຊ້ໄດ້'}</p>
     <button class="btn ghost" data-act="reload" style="margin-top:10px">ກວດຄືນໃໝ່</button>
     <button class="link" data-act="logout">ອອກຈາກລະບົບ</button></div></div>`;
 }
@@ -294,7 +299,7 @@ function shell(inner) {
   app.innerHTML = `<div class="top"><h1>${esc(ts.find(t => t.id === S.tab)?.label || '')}<small>${esc(S.p.display_name || S.user.email)}${isAdmin() ? ' · ແອດມິນ' : ''}</small></h1>
     <button data-act="refresh">ໂຫຼດໃໝ່</button><button data-act="logout">ອອກ</button></div>
     <div class="wrap" id="view">${inner}</div>
-    <nav class="nav"><div>${ts.map(t => `<button class="${t.id === S.tab ? 'on' : ''}" data-tab="${t.id}">${ICON[t.id]}${t.label}</button>`).join('')}</div></nav>`;
+    <nav class="nav"><div>${ts.map(t => `<button class="${t.id === S.tab ? 'on' : ''}" data-tab="${t.id}">${ICON[t.id]}${t.label}${t.id === 'admin' && S.pending ? `<i class="dot">${S.pending}</i>` : ''}</button>`).join('')}</div></nav>`;
 }
 const seg = (name, opts, val, cls = '') => `<div class="seg ${cls}">${opts.map(o => `<button data-seg="${name}" data-val="${o[0]}" class="${o[0] === val ? 'on' : ''}">${o[1]}</button>`).join('')}</div>`;
 const METH = [['cash', 'ເງິນສົດ'], ['transfer', 'ເງິນໂອນ'], ['both', 'ທັງສອງ']];
@@ -449,7 +454,7 @@ async function saveRates() {
 }
 
 /* ---------- admin ---------- */
-const PERM_LBL = { active: 'ເປີດໃຊ້ບັນຊີ', role: 'ສິດແອດມິນ', can_exchange: 'ແລກເງິນ', can_cash: 'ຝາກ-ຖອນ', can_view_stock: 'ເບິ່ງຄັງເງິນ', can_view_rates: 'ເບິ່ງເລດ', can_edit_rates: 'ແກ້ໄຂເລດ', can_view_all: 'ເຫັນລາຍການທຸກຄົນ', can_void: 'ຍົກເລີກລາຍການ' };
+const PERM_LBL = { active: 'ເປີດໃຊ້ບັນຊີ', role: 'ສິດແອດມິນ', can_exchange: 'ແລກເງິນ', can_cash: 'ຝາກ-ຖອນ', can_view_stock: 'ເບິ່ງຄັງເງິນ', can_view_rates: 'ເບິ່ງເລດ', can_edit_rates: 'ແກ້ໄຂເລດ', can_view_all: 'ເຫັນລາຍການທຸກຄົນ', can_void: 'ຍົກເລີກລາຍການ', rejected: 'ບໍ່ອະນຸມັດ' };
 const RATE_LBL = { LAK_buy: 'LAK → THB', LAK_sell: 'THB → LAK', USD_buy: 'USD → THB', USD_sell: 'THB → USD' };
 function actText(a) {
   const d = a.details || {}, ref = (d.ref ? ` · <span class="ref">${esc(d.ref)}</span>` : '') + (d.reason ? ` · ເຫດຜົນ: ${esc(d.reason)}` : '');
@@ -457,6 +462,7 @@ function actText(a) {
   const cashTxt = () => `${d.type === 'deposit' ? 'ຝາກເຂົ້າ' : 'ຖອນອອກ'} ${CCY.filter(c => Number(d[c]) > 0).map(c => money(c, d[c])).join(' · ')}`;
   switch (a.action) {
     case 'login': return 'ເຂົ້າສູ່ລະບົບ';
+    case 'signup': return 'ສະໝັກບັນຊີໃໝ່ · ' + esc(d.email || '');
     case 'exchange_create': return 'ແລກເງິນ ' + exTxt() + ref;
     case 'exchange_void': return 'ຍົກເລີກລາຍການແລກເງິນ ' + exTxt() + ref;
     case 'exchange_restore': return 'ກູ້ຄືນລາຍການແລກເງິນ ' + exTxt() + ref;
@@ -483,13 +489,24 @@ function viewAdmin() {
     return shell(head + `<div class="fld"><select class="inp" id="act_who"><option value="">ພະນັກງານທຸກຄົນ</option>${ids.map(id => `<option value="${id}" ${id === S.actWho ? 'selected' : ''}>${who(id)}</option>`).join('')}</select></div>` +
       groupByDay(S.act, a => `<div class="act"><div class="w">${tLabel(a.at)} · <b>${a.actor ? (who(a.actor) || '-') : 'ລະບົບ'}</b></div><div class="t">${actText(a)}</div></div>`));
   }
-  if (S.adminTab === 'staff') return shell(head + S.staff.map(u => {
+  if (S.adminTab === 'staff') {
+    const dt = ts => new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Vientiane', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(ts));
+    const pend = S.staff.filter(u => !u.active && !u.rejected), rest = S.staff.filter(u => u.active || u.rejected);
+    const pendHtml = pend.length ? `<h2>ຄຳຂໍເຂົ້າໃຊ້ໃໝ່ (${pend.length})</h2>` + pend.map(u => `<div class="card req">
+      <b>${esc(u.display_name || '')}</b>
+      <div class="mut">ອີເມວ: ${esc(u.email)}</div>
+      <div class="mut">ເບີໂທ: ${esc(u.phone || '-')}</div>
+      <div class="mut">ສະໝັກເມື່ອ: ${dt(u.created_at)}</div>
+      <div class="row" style="margin-top:9px"><button class="btn" style="min-height:42px;padding:8px;font-size:15px" data-act="approve" data-id="${u.id}">ອະນຸມັດ</button>
+      <button class="btn danger" style="min-height:42px;padding:8px;font-size:15px" data-act="reject" data-id="${u.id}">ບໍ່ອະນຸມັດ</button></div></div>`).join('') : '';
+    return shell(head + pendHtml + (pend.length ? '<h2>ພະນັກງານ</h2>' : '') + rest.map(u => {
     const me = u.id === S.user.id;
-    return `<div class="card"><div class="row"><div style="flex:1;min-width:0"><b>${esc(u.display_name || '')}</b>${u.role === 'admin' ? ' <span class="tag g">ແອດມິນ</span>' : ''}${!u.active ? ' <span class="tag r">ຍັງບໍ່ອະນຸມັດ</span>' : ''}<div class="mut" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email)}</div></div>
-      ${me ? '' : `<button class="btn sm ${u.active ? 'danger' : ''}" data-act="setP" data-id="${u.id}" data-k="active" data-v="${u.active ? 0 : 1}">${u.active ? 'ປິດການໃຊ້' : 'ອະນຸມັດ'}</button>`}</div>
-      ${u.role === 'admin' ? '<p class="mut" style="margin:8px 0 0">ແອດມິນເຂົ້າເຖິງໄດ້ທຸກຢ່າງ</p>' : `<div class="perm" style="margin-top:6px">${PERMS.map(p => `<label class="chk"><input type="checkbox" data-perm="${p[0]}" data-id="${u.id}" ${u[p[0]] ? 'checked' : ''}>${p[1]}</label>`).join('')}</div>`}
-      ${me ? '' : `<button class="link" style="text-align:left;padding:6px 0 0" data-act="setP" data-id="${u.id}" data-k="role" data-v="${u.role === 'admin' ? 'staff' : 'admin'}">${u.role === 'admin' ? 'ຖອດສິດແອດມິນ' : 'ຕັ້ງເປັນແອດມິນ'}</button>`}</div>`;
-  }).join(''));
+    return `<div class="card"><div class="row"><div style="flex:1;min-width:0"><b>${esc(u.display_name || '')}</b>${u.role === 'admin' ? ' <span class="tag g">ແອດມິນ</span>' : ''}${u.rejected ? ' <span class="tag r">ບໍ່ອະນຸມັດ / ປິດການໃຊ້</span>' : ''}<div class="mut" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email)}${u.phone ? ' · ' + esc(u.phone) : ''}</div></div>
+      ${me ? '' : (u.active ? `<button class="btn sm danger" data-act="reject" data-id="${u.id}">ປິດການໃຊ້</button>` : `<button class="btn sm" data-act="approve" data-id="${u.id}">ອະນຸມັດ</button>`)}</div>
+      ${u.role === 'admin' ? '<p class="mut" style="margin:8px 0 0">ແອດມິນເຂົ້າເຖິງໄດ້ທຸກຢ່າງ</p>' : (u.active ? `<div class="perm" style="margin-top:6px">${PERMS.map(p => `<label class="chk"><input type="checkbox" data-perm="${p[0]}" data-id="${u.id}" ${u[p[0]] ? 'checked' : ''}>${p[1]}</label>`).join('')}</div>` : '')}
+      ${me || !u.active ? '' : `<button class="link" style="text-align:left;padding:6px 0 0" data-act="setP" data-id="${u.id}" data-k="role" data-v="${u.role === 'admin' ? 'staff' : 'admin'}">${u.role === 'admin' ? 'ຖອດສິດແອດມິນ' : 'ຕັ້ງເປັນແອດມິນ'}</button>`}</div>`;
+    }).join(''));
+  }
 
   const M = S.mon || { ex: [], days: [], stock: [] }, ok = M.ex.filter(e => !e.voided);
   const profit = ok.reduce((a, e) => a + Number(e.profit_thb), 0);
@@ -548,8 +565,13 @@ async function boot() {
   if (S.chan) sb.removeChannel(S.chan);
   S.chan = sb.channel('live').on('postgres_changes', { event: '*', schema: 'public', table: 'exchanges' }, onLive)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'cash_movements' }, onLive)
-    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'activity_log' }, onLive).subscribe();
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'activity_log' }, onLive)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'profiles' }, onNewUser).subscribe();
   show(ts.find(t => t.id === S.tab) ? S.tab : ts[0].id);
+}
+async function onNewUser() {
+  if (!isAdmin()) return;
+  try { await loadConfig(); if (S.tab === 'admin' && S.adminTab === 'staff') { await loadStaff(); viewAdmin(); } else { const n = $('.nav button[data-tab="admin"]'); if (n && S.pending && !n.querySelector('.dot')) n.insertAdjacentHTML('beforeend', `<i class="dot">${S.pending}</i>`); toast('ມີຄົນສະໝັກບັນຊີໃໝ່ · ລໍຖ້າອະນຸມັດ'); } } catch (e) { console.warn(e); }
 }
 let liveT;
 function onLive() {
@@ -638,7 +660,8 @@ document.addEventListener('click', async e => {
         const { error } = await sb.auth.signInWithPassword({ email, password });
         if (error) { b.disabled = false; return fail(error); }
       } else {
-        const opt = { data: { display_name: $('#a_name').value.trim() } };
+        if (!$('#a_name').value.trim()) { b.disabled = false; return toast('ໃສ່ຊື່ກ່ອນ', true); }
+        const opt = { data: { display_name: $('#a_name').value.trim(), phone: $('#a_phone').value.trim() } };
         if (location.protocol.startsWith('http')) opt.emailRedirectTo = location.origin + location.pathname;
         const { data, error } = await sb.auth.signUp({ email, password, options: opt });
         if (error) { b.disabled = false; return fail(error); }
@@ -670,6 +693,12 @@ document.addEventListener('click', async e => {
       const { error } = await sb.rpc(act === 'voidEx' ? 'void_exchange' : 'void_cash', { p_id: b.dataset.id, p_void: v, p_reason: reason });
       if (error) return fail(error);
       toast(v ? 'ຍົກເລີກແລ້ວ' : 'ກູ້ຄືນແລ້ວ'); return show(S.tab);
+    }
+    if (act === 'approve' || act === 'reject') {
+      const u = S.staff.find(x => x.id === b.dataset.id), nm = u ? (u.display_name || u.email) : '';
+      if (!confirm((act === 'approve' ? 'ອະນຸມັດໃຫ້ເຂົ້າໃຊ້ລະບົບ: ' : 'ບໍ່ອະນຸມັດ / ປິດການໃຊ້: ') + nm + ' ?')) return;
+      await setProfile(b.dataset.id, act === 'approve' ? { active: true, rejected: false } : { active: false, rejected: true, role: 'staff' });
+      await loadConfig().catch(() => {}); return viewAdmin();
     }
     if (act === 'setP') {
       const k = b.dataset.k, v = k === 'active' ? b.dataset.v === '1' : b.dataset.v;
