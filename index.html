@@ -100,6 +100,12 @@ th{font-size:12px;color:var(--mut);font-weight:600}
 .saved div{flex:1;min-width:0}.saved span{font-size:12.5px;color:var(--grn);display:block;font-weight:600}
 .saved b{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:24px;letter-spacing:1.5px;display:block}
 .saved em{font-style:normal;font-size:13px;color:var(--mut)}
+.sub .flags{display:inline-block;margin-top:8px;font-weight:600;color:var(--ink)}
+.sub .flags .fl{width:30px;height:20px;vertical-align:-4px}
+.act{background:#fff;border-radius:12px;padding:9px 12px;margin-bottom:6px}
+.act .w{font-size:12.5px;color:var(--mut)}
+.act .w b{color:var(--ink);font-weight:600}
+.act .t{font-size:14.5px;margin-top:2px}
 .fl{display:inline-block;width:24px;height:16px;border-radius:3px;vertical-align:-2px;margin-right:6px;box-shadow:0 0 0 1px rgba(0,0,0,.18);flex:none}
 .it .s .fl,.res .meta .fl{width:18px;height:12px;margin:0 3px 0 0;vertical-align:-1.5px}
 .it .a .fl{margin-right:5px}
@@ -128,7 +134,7 @@ const S = {
   cur: {}, levels: {}, rates: {}, names: {},
   ex: { from: 'THB', to: 'LAK', inM: 'cash', outM: 'cash' }, exList: [],
   cashType: 'deposit', cashList: [], stock: null,
-  editRates: false, adminTab: 'mon', range: 'today', mon: null, staff: [], chan: null
+  editRates: false, adminTab: 'mon', range: 'today', mon: null, staff: [], chan: null, act: [], actWho: ''
 };
 
 /* ---------- helpers ---------- */
@@ -243,7 +249,7 @@ async function loadStaff() {
 }
 
 /* ---------- auth screens ---------- */
-function authCard(inner) { app.innerHTML = `<div class="center"><div class="logo">Thongmanee Exchange</div><div class="sub">ແລກເງິນ · LAK · THB · USD</div><div class="card">${inner}</div></div>`; }
+function authCard(inner) { app.innerHTML = `<div class="center"><div class="logo">Thongmanee Exchange</div><div class="sub">ແລກເງິນ<br><span class="flags">${CCY.map(c => badge(c) + c).join(" &nbsp; ")}</span></div><div class="card">${inner}</div></div>`; }
 function viewAuth() {
   if (S.authMode === 'forgot') return authCard(`<p style="font-weight:700;margin:2px 0 8px">ລືມລະຫັດຜ່ານ</p>
     <div class="fld"><p class="lbl">ອີເມວທີ່ໃຊ້ສະໝັກ</p><input class="inp" id="a_email" type="email" autocomplete="email" inputmode="email" value="${esc(S.resetEmail || '')}"></div>
@@ -262,7 +268,7 @@ function viewAuth() {
     <button class="btn" data-act="setPass">ບັນທຶກລະຫັດຜ່ານ</button>`);
   const reg = S.authMode === 'register';
   app.innerHTML = `<div class="center">
-    <div class="logo">Thongmanee Exchange</div><div class="sub">ແລກເງິນ · LAK · THB · USD</div>
+    <div class="logo">Thongmanee Exchange</div><div class="sub">ແລກເງິນ<br><span class="flags">${CCY.map(c => badge(c) + c).join(" &nbsp; ")}</span></div>
     <div class="card">
       ${reg ? '<div class="fld"><p class="lbl">ຊື່</p><input class="inp" id="a_name" autocomplete="name"></div>' : ''}
       <div class="fld"><p class="lbl">ອີເມວ</p><input class="inp" id="a_email" type="email" autocomplete="email" inputmode="email"></div>
@@ -429,9 +435,40 @@ async function saveRates() {
 }
 
 /* ---------- admin ---------- */
+const PERM_LBL = { active: 'ເປີດໃຊ້ບັນຊີ', role: 'ສິດແອດມິນ', can_exchange: 'ແລກເງິນ', can_cash: 'ຝາກ-ຖອນ', can_view_stock: 'ເບິ່ງຄັງເງິນ', can_view_rates: 'ເບິ່ງເລດ', can_edit_rates: 'ແກ້ໄຂເລດ', can_view_all: 'ເຫັນລາຍການທຸກຄົນ' };
+const RATE_LBL = { LAK_buy: 'LAK → THB', LAK_sell: 'THB → LAK', USD_buy: 'USD → THB', USD_sell: 'THB → USD' };
+function actText(a) {
+  const d = a.details || {}, ref = d.ref ? ` · <span class="ref">${esc(d.ref)}</span>` : '';
+  const exTxt = () => `${money(d.from, d.from_amount)} → ${money(d.to, d.to_amount)}`;
+  const cashTxt = () => `${d.type === 'deposit' ? 'ຝາກເຂົ້າ' : 'ຖອນອອກ'} ${CCY.filter(c => Number(d[c]) > 0).map(c => money(c, d[c])).join(' · ')}`;
+  switch (a.action) {
+    case 'login': return 'ເຂົ້າສູ່ລະບົບ';
+    case 'exchange_create': return 'ແລກເງິນ ' + exTxt() + ref;
+    case 'exchange_void': return 'ຍົກເລີກລາຍການແລກເງິນ ' + exTxt() + ref;
+    case 'exchange_restore': return 'ກູ້ຄືນລາຍການແລກເງິນ ' + exTxt() + ref;
+    case 'cash_create': return cashTxt() + ref;
+    case 'cash_void': return 'ຍົກເລີກລາຍການ: ' + cashTxt() + ref;
+    case 'cash_restore': return 'ກູ້ຄືນລາຍການ: ' + cashTxt() + ref;
+    case 'rate_change': return `ປ່ຽນເລດ ${RATE_LBL[d.quote + '_' + d.side] || ''} ລະດັບ ${esc(d.level)}: ${fmt(d.old, 4)} → <b>${fmt(d.new, 4)}</b>`;
+    case 'level_change': return `ປ່ຽນຍອດຂັ້ນຕ່ຳ ${badge(d.currency)}${esc(d.currency)} ລະດັບ ${esc(d.level)}: ${fmt(d.old, 2)} → <b>${fmt(d.new, 2)}</b>`;
+    case 'staff_update': return `ປ່ຽນສິດຂອງ <b>${who(d.target) || '-'}</b>: ` + Object.entries(d.changes || {}).map(([k, v]) =>
+      `${PERM_LBL[k] || esc(k)} ${k === 'role' ? (v === 'admin' ? '✓' : '✗') : (v ? '✓' : '✗')}`).join(' · ');
+    default: return esc(a.action);
+  }
+}
+async function loadAct() {
+  let q = sb.from('activity_log').select('*').order('at', { ascending: false }).limit(300);
+  if (S.actWho) q = q.eq('actor', S.actWho);
+  const { data, error } = await q; if (error) throw error; S.act = data || [];
+}
 const PERMS = [['can_exchange', 'ແລກເງິນ'], ['can_cash', 'ຝາກ-ຖອນ'], ['can_view_stock', 'ເບິ່ງຄັງເງິນ'], ['can_view_rates', 'ເບິ່ງເລດ'], ['can_edit_rates', 'ແກ້ໄຂເລດ'], ['can_view_all', 'ເຫັນລາຍການທຸກຄົນ']];
 function viewAdmin() {
-  const head = `<div class="fld">${seg('adminTab', [['mon', 'ມອນິເຕີ'], ['staff', 'ພະນັກງານ & ສິດ']], S.adminTab)}</div>`;
+  const head = `<div class="fld">${seg('adminTab', [['mon', 'ມອນິເຕີ'], ['staff', 'ພະນັກງານ & ສິດ'], ['act', 'ກິດຈະກຳ']], S.adminTab, 'sm')}</div>`;
+  if (S.adminTab === 'act') {
+    const ids = Object.keys(S.names);
+    return shell(head + `<div class="fld"><select class="inp" id="act_who"><option value="">ພະນັກງານທຸກຄົນ</option>${ids.map(id => `<option value="${id}" ${id === S.actWho ? 'selected' : ''}>${who(id)}</option>`).join('')}</select></div>` +
+      groupByDay(S.act, a => `<div class="act"><div class="w">${tLabel(a.at)} · <b>${a.actor ? (who(a.actor) || '-') : 'ລະບົບ'}</b></div><div class="t">${actText(a)}</div></div>`));
+  }
   if (S.adminTab === 'staff') return shell(head + S.staff.map(u => {
     const me = u.id === S.user.id;
     return `<div class="card"><div class="row"><div style="flex:1;min-width:0"><b>${esc(u.display_name || '')}</b>${u.role === 'admin' ? ' <span class="tag g">ແອດມິນ</span>' : ''}${!u.active ? ' <span class="tag r">ຍັງບໍ່ອະນຸມັດ</span>' : ''}<div class="mut" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email)}</div></div>
@@ -478,7 +515,7 @@ async function show(tab, reload = true) {
       else if (tab === 'cash') await loadCash();
       else if (tab === 'stock') await loadStock();
       else if (tab === 'rates') await loadConfig();
-      else if (tab === 'admin') { if (S.adminTab === 'staff') await loadStaff(); else await loadMon(); }
+      else if (tab === 'admin') { if (S.adminTab === 'staff') await loadStaff(); else if (S.adminTab === 'act') { await loadConfig(); await loadAct(); } else await loadMon(); }
     }
   } catch (e) { fail(e); }
   ({ ex: viewEx, cash: viewCash, stock: viewStock, rates: viewRates, admin: viewAdmin })[tab]();
@@ -491,11 +528,13 @@ async function boot() {
   try { await loadProfile(); } catch (e) { fail(e); }
   if (!S.p || !S.p.active) return viewPending();
   try { await loadConfig(); } catch (e) { fail(e); }
+  sb.rpc('log_login').then(() => {}, () => {});
   const ts = tabs();
   if (!ts.length) return viewPending();
   if (S.chan) sb.removeChannel(S.chan);
   S.chan = sb.channel('live').on('postgres_changes', { event: '*', schema: 'public', table: 'exchanges' }, onLive)
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'cash_movements' }, onLive).subscribe();
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'cash_movements' }, onLive)
+    .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'activity_log' }, onLive).subscribe();
   show(ts.find(t => t.id === S.tab) ? S.tab : ts[0].id);
 }
 let liveT;
@@ -504,6 +543,7 @@ function onLive() {
   liveT = setTimeout(async () => {
     try {
       if (S.tab === 'admin' && S.adminTab === 'mon') { await loadMon(); viewAdmin(); }
+      else if (S.tab === 'admin' && S.adminTab === 'act') { await loadAct(); viewAdmin(); }
       else if (S.tab === 'stock') { await loadStock(); viewStock(); }
       else if (S.tab === 'ex') { await loadEx(); const l = $('#ex_list'); if (l) l.innerHTML = groupByDay(S.exList, e => exItem(e, false)); }
     } catch (e) { console.warn(e); }
@@ -519,6 +559,7 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const t = e.target;
   if (t.dataset.perm) setProfile(t.dataset.id, { [t.dataset.perm]: t.checked });
+  if (t.id === 'act_who') { S.actWho = t.value; show('admin'); }
 });
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return;
