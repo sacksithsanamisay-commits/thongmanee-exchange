@@ -262,9 +262,9 @@ function viewAuth() {
     <button class="btn" data-act="sendReset">ສົ່ງອີເມວຕັ້ງລະຫັດໃໝ່</button>
     <button class="link" data-act="toPaste">ໄດ້ຮັບອີເມວແລ້ວ</button>
     <button class="link" data-act="toLogin">ກັບຄືນ</button>`);
-  if (S.authMode === 'paste') return authCard(`<p style="font-weight:700;margin:2px 0 6px">ວາງລິ້ງຈາກອີເມວ</p>
-    <p class="mut" style="margin:0 0 8px">ເປີດອີເມວຈາກ Supabase ແລ້ວກົດລິ້ງ "Reset Password". ໜ້າທີ່ເປີດຂຶ້ນຈະຂຶ້ນ error — ໃຫ້ຄັດລອກທີ່ຢູ່ທັງໝົດໃນແຖບທີ່ຢູ່ (localhost:3000/#access_token=…) ແລ້ວວາງໃສ່ບ່ອນນີ້.</p>
-    <div class="fld"><textarea class="inp" id="a_link" rows="4" placeholder="http://localhost:3000/#access_token=…" style="font-size:13px"></textarea></div>
+  if (S.authMode === 'paste') return authCard(`<p style="font-weight:700;margin:2px 0 6px">ກວດອີເມວຂອງທ່ານ</p>
+    <p class="mut" style="margin:0 0 8px">ເປີດອີເມວຈາກ Supabase ແລ້ວກົດລິ້ງ "Reset Password". ແອັບຈະເປີດຂຶ້ນໃຫ້ຕັ້ງລະຫັດຜ່ານໃໝ່ເລີຍ. ຖ້າລິ້ງບໍ່ເປີດແອັບ ໃຫ້ຄັດລອກລິ້ງ ຫຼື ທີ່ຢູ່ຂອງໜ້ານັ້ນ ມາວາງໃສ່ບ່ອນນີ້.</p>
+    <div class="fld"><textarea class="inp" id="a_link" rows="4" placeholder="ວາງລິ້ງບ່ອນນີ້ (ຖ້າຈຳເປັນ)" style="font-size:13px"></textarea></div>
     <button class="btn" data-act="useLink">ຕໍ່ໄປ</button>
     <button class="link" data-act="toForgot">ສົ່ງອີເມວໃໝ່</button>
     <button class="link" data-act="toLogin">ກັບຄືນ</button>`);
@@ -555,6 +555,7 @@ async function boot() {
   if (S.authMode === 'newpass') return viewAuth();
   const { data } = await sb.auth.getSession();
   S.user = data.session ? data.session.user : null;
+  if (S.authMode === 'newpass') return viewAuth();
   if (!S.user) return viewAuth();
   try { await loadProfile(); } catch (e) { fail(e); }
   if (!S.p || !S.p.active) return viewPending();
